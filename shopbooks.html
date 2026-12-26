@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopBooks · Sales & Purchase Register</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<style>
+:root{--bg:#f3f4f9;--sf:#fff;--tx:#151924;--mu:#6a7286;--bd:#e3e6ef;--ac:#4f46e5;--ac2:#eceeff;--ok:#0e9f6e;--er:#d94646;--sh:0 1px 2px rgba(16,24,40,.05),0 6px 18px rgba(16,24,40,.05)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0f14;--sf:#161923;--tx:#eceff7;--mu:#8d96ab;--bd:#262b3a;--ac:#8c94ff;--ac2:#222650;--ok:#3ad4a0;--er:#ff7f7f;--sh:none}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.app{display:grid;grid-template-columns:268px 1fr;min-height:100vh}
+aside{background:var(--sf);border-right:1px solid var(--bd);padding:18px 14px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.brand{font-weight:700;font-size:18px;letter-spacing:-.3px;padding:2px 8px 10px}.brand i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--ac);color:#fff;font-style:normal;margin-right:8px;font-size:15px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.8px;color:var(--mu);padding:10px 8px 4px}
+.shop{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.shop:hover{background:var(--bg)}.shop.on{background:var(--ac2);border-color:var(--ac)}
+.av{width:34px;height:34px;border-radius:9px;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.si{min-width:0}.si b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}small,.m{color:var(--mu);font-size:12px}
+.dbbox{margin-top:auto;border-top:1px solid var(--bd);padding-top:8px}
+main{padding:24px 28px;min-width:0;max-width:1180px;width:100%}
+.hd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-bottom:16px}
+h1{font-size:24px;letter-spacing:-.5px;margin:0}h3{margin:0 0 12px;font-size:16px}
+.btn{padding:8px 14px;border:1px solid var(--bd);border-radius:9px;background:var(--sf);color:var(--tx);font:inherit;font-weight:500;cursor:pointer;margin:0 6px 6px 0}
+.btn:hover{border-color:var(--ac);color:var(--ac)}.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}.btn.p:hover{opacity:.9;color:#fff}
+.btn.d{color:var(--er)}.btn.w{display:block;width:100%;margin:4px 0;text-align:center}.btn.x{padding:2px 8px;margin:0 2px;font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px;box-shadow:var(--sh)}
+.tile small{display:block;text-transform:uppercase;letter-spacing:.6px;font-size:11px}.tile b{font-size:21px;letter-spacing:-.4px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin-bottom:14px;overflow-x:auto}
+.tabs button{border:0;background:none;color:var(--mu);font:inherit;font-weight:500;padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--ac);border-color:var(--ac)}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:18px;box-shadow:var(--sh)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.f label{display:block;font-size:12px;font-weight:500;color:var(--mu);margin-bottom:4px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:-1px}
+.tw{overflow:auto;max-height:420px;border:1px solid var(--bd);border-radius:10px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px 12px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--sf);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--mu)}tr:last-child td{border:0}.n{text-align:right}
+.days input{width:90px;padding:4px 8px}.sec{font-weight:600;margin:16px 0 8px}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--ac2);color:var(--ac);font-size:12px;font-weight:500}.chip.r{background:#fde8e8;color:var(--er)}
+.bn{padding:10px 14px;border-radius:10px;background:#fff4d6;color:#7a5600;margin-bottom:12px;font-size:13px}.bn.r{background:#fde8e8;color:#9b1c1c}.bn .btn{margin:6px 0 0 8px}
+@media(prefers-color-scheme:dark){.bn{background:#3a3010;color:#ffd978}.bn.r{background:#3b1a1a;color:#ff9a9a}}
+.empty{text-align:center;padding:40px 10px;color:var(--mu)}.empty h3{color:var(--tx)}
+.modal{position:fixed;inset:0;background:rgba(10,12,20,.5);display:none;place-items:center;padding:16px;z-index:9}.modal.on{display:grid}
+.mb{background:var(--sf);border-radius:16px;padding:22px;width:100%;max-width:460px;max-height:92vh;overflow:auto}.mb .f{margin-bottom:12px}.ma{display:flex;justify-content:flex-end;margin-top:6px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:20}#toast.on{opacity:1}
+@media(max-width:820px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:column}#shops{display:flex;gap:6px;overflow-x:auto}.shop{flex:none}.dbbox{margin-top:6px}main{padding:16px 12px}}
+</style></head><body>
+<div class="app">
+<aside>
+ <div class="brand"><i>₹</i>ShopBooks</div>
+ <div class="shop" id="homeb" onclick="goHome()"><div class="av">⌂</div><div class="si"><b>Home</b><small>All shops · database folder</small></div></div><div class="lbl">SHOPS</div><div id="shops"></div>
+ <button class="btn p w" onclick="shopForm()">+ Add shop</button>
+ <div class="dbbox"><div class="lbl">DATABASE FOLDER</div><div id="dbst" class="m" style="padding:0 8px 6px"></div>
+ <button class="btn w" onclick="openDb()">Import shop workbook</button></div>
+</aside>
+<main><div id="er"></div><div id="bn"></div><div id="main"></div></main></div>
+<div class="modal" id="md"></div><div class="modal" id="nt" style="z-index:30"></div><div id="toast"></div>
+<input type="file" id="fdb" hidden accept=".xlsx"><input type="file" id="fdir" hidden webkitdirectory multiple><input type="file" id="fpu" hidden accept=".xlsx,.xls,.csv">
+<script>
+const $=id=>document.getElementById(id),v=id=>$(id).value.trim();
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const r2=x=>Math.round(x*100)/100,rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fd=s=>s.split('-').reverse().join('-'),today=()=>fd(iso(new Date()));
+const nd=x=>typeof x==='number'?fd(new Date(Math.round((x-25569)*864e5)).toISOString().slice(0,10)):String(x||'');
+const SLAB=[0,5,12,18,28];
+const say=m=>{$('nt').innerHTML='<div class="mb"><h3>Notice</h3><p style="white-space:pre-wrap;margin:0 0 12px">'+esc(m)+'</p><div class="ma"><button class="btn p" onclick="$(\'nt\').classList.remove(\'on\')">OK</button></div></div>';$('nt').classList.add('on')};
+window.alert=say;
+function showErr(m){try{$('er').innerHTML='<div class="bn r"><b>Something went wrong:</b> '+esc(m)+' <button class="btn x" onclick="$(\'er\').innerHTML=\'\'">Dismiss</button></div>'}catch(x){}}
+window.addEventListener('error',e=>showErr(e.message+(e.lineno?' (line '+e.lineno+')':'')));
+window.addEventListener('unhandledrejection',e=>showErr(String((e.reason&&e.reason.message)||e.reason)));
+function ask(msg,fn,okText){modal('Please confirm','<p style="margin:0 0 8px">'+esc(msg)+'</p>',()=>{fn()},okText||'Yes')}
+let db={shops:[],purchase:[],sales:[],lines:[]},cur=null,tab='purchase',days=[],handles={},gd={d1:'',d2:'',dc:6};
+const shop=()=>db.shops.find(s=>s.id===cur);
+const dflt=()=>({id:'S'+Date.now().toString(36)+rnd(0,99),name:'',gstin:'',address:'',prefix:'INV-',next:1,supply:'intra',inc:1,t1:'09:00',t2:'20:00',cust:'Cash Sales',i1:1,i2:3,q1:1,q2:5,mg:{},tg:{},single:0,folder:'',mt:0,lastB:null,lastI:'',tl:null,sig:'',sigOn:0});
+const s2r=s=>({ID:s.id,Name:s.name,GSTIN:s.gstin,Address:s.address,Prefix:s.prefix,NextNo:s.next,Supply:s.supply,IncludeTime:s.inc,Open:s.t1,Close:s.t2,Customers:s.cust.split('\n').join(';'),ItemsMin:s.i1,ItemsMax:s.i2,QtyMin:s.q1,QtyMax:s.q2,Margins:Object.entries(s.mg).map(e=>e[0]+'='+e[1]).join(';'),Targets:Object.entries(s.tg||{}).map(e=>e[0]+'='+e[1]).join(';'),OneRatePerInvoice:s.single||0,Folder:s.folder||'',Modified:s.mt||0,LastBatch:s.lastB?s.lastB.id+'|'+s.lastB.start+'|'+s.lastB.n:'',LastImport:s.lastI||'',Tally:s.tl?JSON.stringify(s.tl):''});
+const r2s=r=>{const s=dflt();Object.assign(s,{id:String(r.ID),name:String(r.Name||''),gstin:String(r.GSTIN||''),address:String(r.Address||''),prefix:String(r.Prefix??'INV-'),next:+r.NextNo||1,supply:r.Supply||'intra',inc:+(r.IncludeTime??1),t1:String(r.Open||'09:00'),t2:String(r.Close||'20:00'),cust:String(r.Customers||'Cash Sales').split(';').join('\n'),i1:+r.ItemsMin||1,i2:+r.ItemsMax||3,q1:+r.QtyMin||1,q2:+r.QtyMax||5});String(r.Margins||'').split(';').filter(Boolean).forEach(x=>{const q=x.split('=');s.mg[q[0]]=+q[1]});s.tg={};String(r.Targets||'').split(';').filter(Boolean).forEach(x=>{const q=x.split('=');s.tg[q[0]]=+q[1]});s.single=+(r.OneRatePerInvoice||0);s.folder=String(r.Folder||'');s.mt=+r.Modified||0;const lb=String(r.LastBatch||'').split('|');s.lastB=lb[0]?{id:lb[0],start:+lb[1]||1,n:+lb[2]||0}:null;s.lastI=String(r.LastImport||'');try{s.tl=r.Tally?JSON.parse(r.Tally):null}catch(e){s.tl=null}return s};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
+/* ---------- storage: browser cache + one database folder ---------- */
+const XL='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',FS=!!window.showDirectoryPicker;
+let root=null,rootOk=false,rootBad='',lastSave=null,curBatch='';
+const wq={},fhs={};
+const tmo=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
+const idb=()=>new Promise((ok,no)=>{const tm=setTimeout(()=>no(new Error('IndexedDB timeout')),2500);const r=indexedDB.open('shopbooks',2);r.onblocked=()=>{};r.onupgradeneeded=()=>{const d=r.result;['h','d'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n)})};r.onsuccess=()=>{clearTimeout(tm);ok(r.result)};r.onerror=()=>{clearTimeout(tm);no(r.error)}});
+async function kvGet(st,k){try{const d=await idb();try{return await tmo(new Promise(ok=>{const q=d.transaction(st).objectStore(st).get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}),2500)}finally{d.close()}}catch(e){return null}}
+async function kvSet(st,k,val){try{const d=await idb();try{await tmo(new Promise((ok,no)=>{const t=d.transaction(st,'readwrite');t.objectStore(st).put(val,k);t.oncomplete=ok;t.onerror=no;t.onabort=no}),4000)}finally{d.close()}}catch(e){}}
+function cache(){kvSet('d','db',db)}
+function parseBuf(buf){const wb=XLSX.read(buf,{type:'array'}),sh=wb.Sheets.Shops?XLSX.utils.sheet_to_json(wb.Sheets.Shops).map(r2s):[],ids=sh.map(x=>x.id);
+ const g=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sheets[n]).map(r=>({...r,Shop:String(r.Shop),Date:nd(r.Date)})).filter(r=>ids.includes(r.Shop)):[];
+ return{shops:sh,purchase:g('Purchase'),sales:g('Sales'),lines:g('SaleItems')}}
+function merge(p,folder,force){const newer=[];
+ p.shops.forEach(sh=>{const ex=db.shops.find(x=>x.id===sh.id);
+  if(!force&&ex&&(ex.mt||0)>(sh.mt||0)){if(folder)ex.folder=folder;newer.push(ex.id);return}
+  if(folder)sh.folder=folder;if(force)sh.mt=Date.now();
+  db.shops=db.shops.filter(x=>x.id!==sh.id).concat([sh]);
+  ['purchase','sales','lines'].forEach(k=>{db[k]=db[k].filter(r=>r.Shop!==sh.id).concat(p[k].filter(r=>r.Shop===sh.id))})});
+ return newer}
+function load(buf){let p;try{p=parseBuf(buf)}catch(e){return alert('Could not read this file: '+e.message)}
+ if(!p.shops.length)return alert('This file has no shop data. Choose a workbook created by ShopBooks.');
+ merge(p,'',true);cur=p.shops[0].id;days=[];persist();render();toast(p.shops.length>1?p.shops.length+' shops imported':'Shop workbook loaded')}
+function openDb(){$('fdb').click()}
+$('fdir').onchange=async e=>{const fl=[...e.target.files].filter(f=>/\.xlsx$/i.test(f.name)&&f.name[0]!=='~'&&!/(^|\/)Backup\//.test(f.webkitRelativePath||'')),all=[];let n=0;
+ for(const f of fl){try{const p=parseBuf(await f.arrayBuffer());if(p.shops.length){merge(p,'',true);n+=p.shops.length}}catch(x){}}
+ e.target.value='';cache();render();toast(n?n+' shop(s) loaded from the folder':'No ShopBooks workbooks found in that folder')};
+function dlWb(){const s=shop();saveX(sheetsFor(cur),s.name+' database.xlsx')}
+$('fdb').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)load(await f.arrayBuffer())};
+/* folder access */
+async function okPerm(ask){if(!root)return false;try{let p=await root.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await root.requestPermission({mode:'readwrite'});rootOk=p==='granted'}catch(e){rootOk=false}return rootOk}
+function fname(s){const base=String(s.name||'Shop').replace(/[\\/:*?"<>|]/g,'').trim()||'Shop',used=db.shops.filter(x=>x.id!==s.id).map(x=>(x.folder||'').toLowerCase());let n=base,i=1;while(used.includes(n.toLowerCase()))n=base+' ('+ ++i+')';return n}
+async function sdir(s){if(!s.folder)s.folder=fname(s);const d=await root.getDirectoryHandle(s.folder,{create:true});try{await d.removeEntry('.shopbooks-removed')}catch(e){}await d.getDirectoryHandle('Exports',{create:true});return d}
+async function findX(h){let pick=null;for await(const[n,e]of h.entries()){if(e.kind==='file'&&/\.xlsx$/i.test(n)&&n[0]!=='~'){if(n===h.name+'.xlsx')return e;pick=pick||e}}return pick}
+async function scan(){const r={n:0,bad:[],ids:[],newer:[],names:[]};
+ const take=async(fh,folder)=>{const p=parseBuf(await(await fh.getFile()).arrayBuffer());if(!p.shops.length)return;r.newer.push(...merge(p,folder));p.shops.forEach(s=>{r.ids.push(s.id);r.names.push(s.name)});r.n+=p.shops.length};
+ for await(const[name,h]of root.entries()){
+  try{
+   if(h.kind==='file'){if(/\.xlsx$/i.test(name)&&name[0]!=='~')await take(h,'');continue}
+   if(name==='Backup')continue;
+   let rm=false;try{await h.getFileHandle('.shopbooks-removed');rm=true}catch(e){}if(rm)continue;
+   const fh=await findX(h);if(!fh)continue;await take(fh,name)
+  }catch(e){r.bad.push(name+' ('+(e.message||e.name)+')')}}
+ return r}
+async function syncRoot(){const r=await scan();for(const s of db.shops.slice()){if(!r.ids.includes(s.id)||r.newer.includes(s.id))await wh(s.id)}cache();return r}
+async function backup(dir,s,buf,why){const b=await dir.getDirectoryHandle('Backup',{create:true}),d=new Date(),p=n=>String(n).padStart(2,'0'),
+ nm=s.folder+'_'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'_'+why+'.xlsx';
+ const w=await(await b.getFileHandle(nm,{create:true})).createWritable();await w.write(buf);await w.close();
+ const names=[];for await(const[n]of b.entries())if(/\.xlsx$/i.test(n))names.push(n);names.sort();while(names.length>40)await b.removeEntry(names.shift())}
+async function wh(id,why){const s=db.shops.find(x=>x.id===id);if(!s)return false;
+ if(!root&&fhs[id]){try{const h=fhs[id];if(h.queryPermission&&await h.queryPermission({mode:'readwrite'})!=='granted'&&!(h.requestPermission&&await h.requestPermission({mode:'readwrite'})==='granted'))throw new Error('permission needed, click Reconnect');
+  const w=await h.createWritable();await w.write(await xlBuf(id));await w.close();lastSave=new Date();rootBad='';stat();return true}catch(e){rootBad=e.message||String(e);stat();return false}}
+ if(!root)return false;
+ try{if(!await okPerm(false))throw new Error('folder access not granted');
+  const dir=await sdir(s),buf=await xlBuf(id),w=await(await dir.getFileHandle(s.folder+'.xlsx',{create:true})).createWritable();await w.write(buf);await w.close();
+  if(why){try{await backup(dir,s,buf,why)}catch(e){toast('Saved, but backup failed: '+e.message)}}
+  lastSave=new Date();rootBad='';stat();return true}
+ catch(e){rootBad=e.message||String(e);stat();return false}}
+function persist(why){const s=shop();if(s)s.mt=Date.now();cache();if(cur&&(root||fhs[cur]))queueW(cur,why)}
+function queueW(id,why){const q=wq[id]||(wq[id]={t:0,run:false,again:false,fail:false,why:''});if(why)q.why=why;clearTimeout(q.t);q.t=setTimeout(()=>runW(id),why?60:400);stat()}
+async function runW(id){const q=wq[id];q.t=0;if(q.run){q.again=true;return}q.run=true;const w=q.why;q.why='';let ok=false;
+ try{ok=await wh(id,w)}finally{q.run=false;q.fail=!ok;if(!ok&&w)q.why=w}
+ if(q.again){q.again=false;runW(id)}stat()}
+async function reconnect(){try{if(await okPerm(true)){await syncRoot();for(const id in wq)if(wq[id].fail)await wh(id,wq[id].why);rootBad='';toast('Folder reconnected')}else toast('Permission was not granted')}catch(e){toast('Could not reconnect: '+e.message)}stat();render()}
+let connNote='';
+function envWhy(){const w=[];if(window.self!==window.top)w.push('This page is running inside another page or an app preview. Download the file and open it directly in Chrome or Edge.');if(window.isSecureContext===false)w.push('This page is not in a secure context.');if(navigator.brave)w.push('Brave turns this feature off by default. Use Chrome or Edge.');if(!window.showDirectoryPicker)w.push('This browser does not support folder access. It needs Chrome or Edge on a computer; phones, Firefox and Safari do not support it.');else if(/Android|iPhone|iPad/i.test(navigator.userAgent))w.push('You are on a phone or tablet.');return w.join(' ')||'Try Chrome or Edge on a computer.'}
+function connectRoot(){connNote='';
+ const ck=(ok,t)=>'<div style="margin:2px 0">'+(ok?'✅ ':'❌ ')+t+'</div>',fr=window.self!==window.top,ph=/Android|iPhone|iPad/i.test(navigator.userAgent);
+ modal('Connect database folder','<div class="m" style="margin-bottom:8px">ShopBooks keeps one folder per shop (workbook and Backup) inside the folder you choose.</div>'
+  +'<div class="bn" style="background:var(--ac2);color:var(--tx)"><b>Choose a new or empty folder</b>, for example <b>Sales Database</b>. Chrome refuses to share Desktop, Documents or Downloads themselves, so create a folder inside one of them and pick that folder.</div>'
+  +'<div class="m" style="margin:8px 0 4px"><b>Checks</b></div><div class="m">'+ck(FS,'This browser supports folder access')+ck(!fr,'Page is opened directly (not inside another page or app preview)')+ck(window.isSecureContext!==false,'Secure context')+ck(!ph,'Computer (not a phone or tablet)')+'</div>'
+  +'<div class="m" style="margin-top:8px"><b>1.</b> In the picker click <b>New folder</b> and name it Sales Database. <b>2.</b> Open that folder (double-click) so its name shows. <b>3.</b> Click <b>Select Folder</b>. <b>4.</b> When Chrome asks to edit files, click <b>Edit files</b>.</div><div id="cmsg"></div>'+(FS?'':'<button class="btn" style="margin-top:8px" onclick="$(\'fdir\').click()">Load shops from a folder instead</button>'),
+  ()=>{pickRoot();return false},'Choose folder…')}
+async function pickRoot(){const msg=t=>{const e=$('cmsg');if(e)e.innerHTML='<div class="bn r" style="margin-top:8px">'+esc(t)+'</div><button class="btn" onclick="pickRoot()">Try again</button>'};
+ if(!FS)return msg('This browser cannot connect a folder. '+envWhy());
+ const prev=root,prevOk=rootOk;let h;
+ try{h=await showDirectoryPicker({mode:'readwrite'})}
+ catch(e){if(e.name==='AbortError')return msg('No folder was chosen. Click Try again, open your database folder, then click Select Folder. If Chrome asks to edit files, click Edit files.');return msg('Chrome could not open the folder ('+(e.name||'error')+': '+e.message+'). Create a new folder (for example Sales Database) inside Documents and choose it. '+envWhy())}
+ root=h;rootOk=false;let ok=false;try{ok=await okPerm(true)}catch(e){ok=false}
+ if(!ok){root=prev;rootOk=prevOk;return msg('Permission to use this folder was not granted. Click Try again and choose Allow or Edit files.')}
+ try{await kvSet('h','root',h)}catch(e){}
+ cm();stat();render();
+ let r={n:0,bad:[],names:[]};
+ try{r=await syncRoot()}catch(x){rootBad=x.message||String(x)}
+ for(const x of db.shops.slice()){try{await wh(x.id)}catch(e){}}
+ cache();
+ toast('Folder connected · '+r.n+' shop(s)'+(r.names.length?': '+r.names.slice(0,4).join(', ')+(r.names.length>4?' …':''):''));if(r.bad.length)alert('Some folders could not be read:\n'+r.bad.join('\n'));stat();render()}
+function disconnectRoot(){ask('Disconnect the database folder? Files on disk are kept.',()=>{root=null;rootOk=false;connNote='';kvSet('h','root',null);stat();render()},'Disconnect')}
+function stat(){const t=lastSave?lastSave.toLocaleTimeString():'',pend=Object.values(wq).some(q=>q.t||q.run),fl=cur&&!root&&fhs[cur];
+ $('dbst').innerHTML=fl?'<span class="chip'+(rootBad?' r':'')+'">'+(rootBad?'⚠ ':'● ')+esc(fl.name)+'</span><br>'+(rootBad?esc(rootBad)+' <button class="btn x" onclick="reconnectFile()">Reconnect</button>':pend?'Saving…':'Linked Excel file. Auto-saves every change.'):!FS?'<span class="chip r">Folder access unavailable</span><br>'+esc(envWhy())+' Data is saved in this browser.':!root?'<span class="chip r">Not connected</span><br>'+(connNote?esc(connNote):'Connect your database folder from Home.'):!rootOk?'<span class="chip r">⚠ Folder disconnected</span>':'<span class="chip">● '+esc(root.name)+'</span><br>'+(rootBad?'<span style="color:var(--er)">Not saved: '+esc(rootBad)+'</span>':pend?'Saving…':'All changes saved'+(t?' · '+t:''));
+ $('bn').innerHTML=FS&&root&&(!rootOk||rootBad)?'<div class="bn r"><b>The database folder is not connected.</b> Your work is safe in this browser but not saved to Excel yet. <button class="btn p" onclick="reconnect()">Reconnect folder</button></div>':FS&&!root&&db.shops.length&&!(cur&&fhs[cur])?'<div class="bn"><b>Data is only in this browser.</b> Connect the database folder from Home to save Excel files and backups. <button class="btn" onclick="goHome()">Go to Home</button></div>':''}
+async function linkFile(){const s=shop();if(!window.showSaveFilePicker)return alert('This browser cannot link an Excel file. Use Download workbook instead.');
+ try{const h=await showSaveFilePicker({suggestedName:s.name.replace(/[^\w\- ]/g,'')+' database.xlsx',types:[{description:'Excel workbook',accept:{[XL]:['.xlsx']}}]});
+  fhs[cur]=h;kvSet('h','f:'+cur,h);rootBad='';await wh(cur,'');toast('Linked to '+h.name+'. Auto-save is on.');render()}
+ catch(e){if(e.name!=='AbortError')alert('Could not link a file ('+(e.name||'error')+': '+e.message+')')}}
+function useFile(){cm();if(!shop()){if(db.shops.length){cur=db.shops[0].id;days=[];render()}else{shopForm();return toast('Add your shop, then click Link Excel file in it')}}linkFile()}
+async function reconnectFile(){const h=fhs[cur];if(!h)return;try{if(await h.requestPermission({mode:'readwrite'})==='granted'){rootBad='';await wh(cur,'');toast('Reconnected')}else toast('Permission was not granted')}catch(e){toast('Could not reconnect: '+e.message)}stat();render()}
+function goHome(){cur=null;render()}
+async function init(){cur=null;render();
+ let c=await kvGet('d','db');if(!c||!c.shops){try{c=JSON.parse(localStorage.getItem('sb_db'))}catch(e){c=null}}
+ if(c&&c.shops)db={shops:c.shops,purchase:c.purchase||[],sales:c.sales||[],lines:c.lines||[]};
+ render();
+ if(window.showSaveFilePicker)await Promise.all(db.shops.map(async x=>{const h=await kvGet('h','f:'+x.id);if(h)fhs[x.id]=h}));render();
+ if(FS){root=await kvGet('h','root');if(root&&await okPerm(false)){try{await syncRoot()}catch(e){rootBad=e.message}}}
+ stat();render()}
+window.addEventListener('beforeunload',e=>{if(Object.values(wq).some(q=>q.t||q.run||q.fail)){e.preventDefault();e.returnValue=''}});
+
+/* ---------- colorful Excel workbooks ---------- */
+const MONEY=/rate|taxable|gst|total|amount|cost|value|round|tax|avg/i;
+const HDR={Purchase:['Shop','Date','BillNo','Supplier','Item','HSN','Rate','GST%','Qty','Batch'],Sales:['Shop','Date','Time','InvoiceNo','Customer','Taxable','CGST','SGST','IGST','RoundOff','Total','Batch'],SaleItems:['Shop','Date','Time','InvoiceNo','Customer','Item','HSN','Qty','CostRate','Margin%','Rate','Taxable','GST%','GST','Amount','Batch']};
+async function xlSheets(defs){
+ if(!window.ExcelJS){const wb=XLSX.utils.book_new();defs.forEach(d=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d.r),d.n));return XLSX.write(wb,{bookType:'xlsx',type:'array'})}
+ const wb=new ExcelJS.Workbook();wb.creator='ShopBooks';wb.created=new Date();
+ defs.forEach(d=>{const ws=wb.addWorksheet(d.n,{properties:{tabColor:{argb:'FF'+d.c}},views:[{state:'frozen',ySplit:1}]}),keys=(HDR[d.n]||[]).slice();
+  d.r.forEach(r=>Object.keys(r).forEach(k=>{if(!keys.includes(k))keys.push(k)}));if(!keys.length)keys.push('Info');
+  ws.columns=keys.map(k=>({header:k,key:k,width:Math.min(40,Math.max(11,k.length+4,...d.r.slice(0,150).map(r=>String(r[k]??'').length+2)))}));
+  ws.addRows(d.r);
+  const n=d.r.length+1;
+  keys.forEach((k,i)=>{const fmt=/%/.test(k)?'0.##':/^(qty|purchased|sold|balance|invoices)/i.test(k)?'#,##0.##':(MONEY.test(k)&&!/gstin/i.test(k))?'#,##0.00':'';
+   if(fmt)for(let r=2;r<=n;r++)ws.getCell(r,i+1).numFmt=fmt});
+  const hr=ws.getRow(1);hr.height=24;
+  hr.eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'},size:11};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+d.c}};c.alignment={vertical:'middle',horizontal:'center'}});
+  if(d.r.length){const L=ws.getColumn(keys.length).letter;
+   ws.addConditionalFormatting({ref:'A2:'+L+n,rules:[{type:'expression',formulae:['MOD(ROW(),2)=0'],style:{fill:{type:'pattern',pattern:'solid',bgColor:{argb:'FFF1F4FF'}}}}]});
+   if(d.low&&keys.includes(d.low)){const c=ws.getColumn(keys.indexOf(d.low)+1).letter;
+    ws.addConditionalFormatting({ref:c+'2:'+c+n,rules:[{type:'cellIs',operator:'lessThanOrEqual',formulae:[0],style:{font:{bold:true,color:{argb:'FF9B1C1C'}},fill:{type:'pattern',pattern:'solid',bgColor:{argb:'FFFDE0E0'}}}}]})}}
+  ws.autoFilter={from:{row:1,column:1},to:{row:1,column:keys.length}};
+  if(d.sum&&d.r.length){const t={};t[keys[0]]='TOTAL';d.sum.forEach(k=>{t[k]=r2(d.r.reduce((a,r)=>a+(+r[k]||0),0))});const tr=ws.addRow(t);
+   tr.eachCell({includeEmpty:true},(c,i)=>{c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE3E8FF'}};c.border={top:{style:'medium',color:{argb:'FF'+d.c}}};const k=keys[i-1];if(d.sum.includes(k))c.numFmt=/qty|purchased|sold|balance|invoices/i.test(k)?'#,##0.##':'#,##0.00'})}});
+ return await wb.xlsx.writeBuffer()}
+function stockRows(id){return stock(id).map(x=>({Item:x.item,HSN:x.hsn,'GST%':x.gst,AvgCost:x.rate,Purchased:x.pq,Sold:x.sold,Balance:x.bal,Value:r2(Math.max(x.bal,0)*x.rate)}))}
+function daySum(id,b){const by={};db.sales.forEach(r=>{if(r.Shop!==id||(b&&r.Batch!==b))return;const x=by[r.Date]||(by[r.Date]={Date:r.Date,Invoices:0,Taxable:0,GST:0,RoundOff:0,Total:0});x.Invoices++;x.Taxable=r2(x.Taxable+r.Taxable);x.GST=r2(x.GST+r.CGST+r.SGST+r.IGST);x.RoundOff=r2(x.RoundOff+(+r.RoundOff||0));x.Total=r2(x.Total+r.Total)});return Object.values(by)}
+function sheetsFor(id){const f=r=>r.Shop===id;
+ return[{n:'Purchase',r:db.purchase.filter(f),c:'0E9F6E'},{n:'Stock',r:stockRows(id),c:'F59E0B',sum:['Purchased','Sold','Balance','Value'],low:'Balance'},{n:'Sales',r:db.sales.filter(f),c:'2563EB'},{n:'SaleItems',r:db.lines.filter(f),c:'7C3AED'},{n:'GST Summary',r:gstRows(id),c:'EA580C'},{n:'HSN Summary',r:hsnRows(id),c:'EA580C',sum:['Qty','Taxable','Tax','Total']},{n:'Day Summary',r:daySum(id),c:'0891B2',sum:['Invoices','Taxable','GST','RoundOff','Total']},{n:'Shops',r:db.shops.filter(x=>x.id===id).map(s2r),c:'64748B'}]}
+const xlBuf=id=>xlSheets(sheetsFor(id));
+async function saveX(defs,name){try{const buf=await xlSheets(defs),blob=new Blob([buf],{type:XL}),f=new File([blob],name,{type:XL});
+ if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>dlb(blob,name));return}dlb(blob,name)}catch(e){alert('Export failed: '+e.message)}}
+function dlb(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);expFolder(blob,name)}
+async function expFolder(blob,name){try{const s=shop();if(!s||!root||!rootOk||!s.folder)return;const d=await sdir(s),e=await d.getDirectoryHandle('Exports',{create:true}),w=await(await e.getFileHandle(name.replace(/[\\/:*?"<>|]/g,'_'),{create:true})).createWritable();await w.write(blob);await w.close()}catch(x){}}
+function save(wb,name){if(typeof XLSX==='undefined')return alert('Excel library not loaded. Connect to internet and reopen in a browser.');
+ try{const blob=new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),f=new File([blob],name,{type:blob.type});
+ if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>dlb(blob,name));return}dlb(blob,name)}catch(e){alert('Export failed: '+e.message)}}
+const book=sh=>{const wb=XLSX.utils.book_new();sh.forEach(x=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(x[1]),x[0]));return wb};
+const strip=r=>{const o={...r};delete o.Shop;return o};
+/* ---------- modal ---------- */
+const cm=()=>$('md').classList.remove('on');
+const fld=(id,l,val,t)=>'<div class="f"><label>'+l+'</label><input id="'+id+'" type="'+(t||'text')+'" value="'+esc(val)+'"></div>';
+/* ---------- shops ---------- */
+function sel(id){cur=id;days=[];render()}
+function set(k,val){shop()[k]=val;persist();toast('Saved');if(k==='next')return}
+function smg(g,val){shop().mg[g]=+val;persist();toast('Margin saved')}
+/* ---------- data helpers ---------- */
+const pick=(r,ns)=>{const ks=Object.keys(r);for(const n of ns){const k=ks.find(k=>k.toLowerCase().replace(/[^a-z]/g,'').includes(n));if(k!==undefined)return r[k]}return''};
+/* ---------- purchase register ---------- */
+/* ---------- sample ---------- */
+function sample(){const s=dflt();Object.assign(s,{name:'Sample Traders',gstin:'33ABCDE1234F1Z5',address:'Main Road, Chennai',cust:'Cash Sales\nRavi Traders\nSelvi Stores\nKumar Enterprises',mg:{5:8,12:12,18:15,28:18}});db.shops.push(s);cur=s.id;
+ [['Notebook A4','4820',40,12,300],['Ball Pen Box','9608',60,12,250],['Stapler','8472',90,18,120],['Printer Paper Ream','4802',220,12,200],['File Folder','3926',25,18,400],['Marker Set','9608',75,12,180],['Desk Lamp','9405',350,18,60],['Calculator','8470',280,18,80],['Rice 25kg','1006',1100,5,100],['Wheat Flour 10kg','1101',380,5,150],['Tea Powder 1kg','0902',260,5,120],['Energy Drink Case','2202',900,28,50]]
+ .forEach(a=>db.purchase.push({Shop:s.id,Date:today(),BillNo:'B-001',Supplier:'Sample Supplier',Item:a[0],HSN:a[1],Rate:a[2],'GST%':a[3],Qty:a[4]}));
+ const t=new Date(),f=new Date();f.setDate(t.getDate()-6);gd={d1:iso(f),d2:iso(t),dc:6};days=[];mk(true);tab='gen';persist();render();toast('Sample shop created')}
+/* ---------- generate ---------- */
+function mk(q){if(!gd.d1||!gd.d2)return alert('Select from and to dates');gd.dirty=false;days=[];let d=new Date(gd.d1+'T00:00'),e=new Date(gd.d2+'T00:00');
+ while(d<=e&&days.length<400){days.push({date:iso(d),count:+gd.dc||0});d.setDate(d.getDate()+1)}if(!q)render()}
+function mkt(s,n){if(+s.inc!==1)return Array(n).fill('');const hm=x=>{const q=String(x).split(':');return +q[0]*60+ +q[1]};
+ const o=hm(s.t1),c0=hm(s.t2),c=c0>o?c0:o+60;
+ return Array.from({length:n},()=>rnd(o,c)).sort((x,y)=>x-y).map(m=>{const h=Math.floor(m/60);return String(h%12||12).padStart(2,'0')+':'+String(m%60).padStart(2,'0')+' '+(h<12?'AM':'PM')})}
+/* ---------- generate by sales amount (GST-rate wise) ---------- */
+const salePrice=(s,x)=>r2(x.rate*(1+(+(s.mg[x.gst]||0))/100));
+function stg(g,v){const s=shop();s.tg=s.tg||{};s.tg[g]=+v;persist();toast('Target saved')}
+function runAmt(){const s=shop();s.tg=s.tg||{};if(gd.dirty)mk(true);if(!days.length)return alert('Build the day list first');
+ const N=days.reduce((a,d)=>a+d.count,0);if(!N)return alert('Set invoices per day');
+ const st=stock(s.id).map(x=>({...x})).filter(x=>x.rate>0),cu=s.cust.split('\n').map(x=>x.trim()).filter(Boolean);if(!cu.length)cu.push('Cash Sales');
+ const incl=gd.basis==='incl',rem={},tgt={};
+ Object.keys(s.tg).forEach(g=>{const a=+s.tg[g];if(a>0){tgt[g]=a/(incl?1+ +g/100:1);rem[g]=tgt[g]}});
+ if(!Object.keys(rem).length)return alert('Enter a sales amount for at least one GST rate');
+ const intra=s.supply==='intra',single=+s.single===1,i2=Math.max(1,+s.i2||3);let seq=+s.next||1,start=seq,left=N,n=0;curBatch='G'+Date.now().toString(36);
+ outer:for(const d of days){const tms=mkt(s,d.count);
+  for(let i=0;i<d.count;i++){
+   const open=Object.keys(rem).filter(g=>rem[g]>0.005&&st.some(x=>x.gst===+g&&x.bal>0&&salePrice(s,x)<=rem[g]+0.005));if(!open.length)break outer;
+   const tot=open.reduce((a,g)=>a+rem[g],0);let slabs=open;
+   if(single){let g;if(left<=open.length)g=open.slice().sort((a,b)=>rem[b]-rem[a])[0];else{let r=Math.random()*tot;g=open.find(k=>(r-=rem[k])<=0)||open[0]}slabs=[g]}
+   const picks=[];
+   slabs.forEach(g=>{const last=left<=1||(single&&left<=open.length),avg=single?tot/left:rem[g]/left,share=last?rem[g]:Math.min(rem[g],avg*rnd(70,130)/100);
+    const its=st.filter(x=>x.gst===+g&&x.bal>0).sort(()=>Math.random()-.5).slice(0,rnd(1,i2));if(!its.length)return;
+    const w=its.map(()=>rnd(1,10)),ws=w.reduce((a,b)=>a+b,0);
+    its.forEach((x,j)=>{const sr=salePrice(s,x);let q=Math.round(share*w[j]/ws/sr);if(q<1&&j>0)return;q=Math.min(Math.max(q,1),Math.floor(x.bal));while(q>1&&q*sr>rem[g]+0.005)q--;if(q<1||q*sr>rem[g]+0.005)return;rem[g]=r2(rem[g]-q*sr);picks.push({x,q})})});
+   left--;if(!picks.length)continue;
+   mkInv(s,fd(d.date),tms[i],s.prefix+String(seq++).padStart(4,'0'),cu[rnd(0,cu.length-1)],picks,intra);n++}}
+ const lastD=days[days.length-1];Object.keys(rem).forEach(g=>{let guard=0;while(rem[g]>0.005&&guard++<200){const its=st.filter(x=>x.gst===+g&&x.bal>=1).sort((a,b)=>salePrice(s,b)-salePrice(s,a));const picks=[];let lf=Math.round(rem[g]*100);its.forEach(x=>{if(picks.length>=Math.max(i2,3))return;const sp=Math.round(salePrice(s,x)*100),q=Math.min(Math.floor(x.bal),Math.floor(lf/sp));if(q<1)return;picks.push({x,q});lf-=q*sp});if(!picks.length)break;rem[g]=r2(lf/100);mkInv(s,fd(lastD.date),mkt(s,1)[0]||'',s.prefix+String(seq++).padStart(4,'0'),cu[rnd(0,cu.length-1)],picks,intra);n++}});
+ const got={};db.lines.forEach(l=>{if(l.Batch===curBatch&&l.Shop===s.id)got[l['GST%']]=(got[l['GST%']]||0)+l.Taxable});
+ gd.res=Object.keys(tgt).sort((a,b)=>a-b).map(g=>({g,t:r2(tgt[g]*(incl?1+ +g/100:1)),a:r2((got[g]||0)*(incl?1+ +g/100:1))}));
+ finishGen(s,start,seq,n,'')}
+function resUi(){if(!gd.res)return'';return '<div class="sec">Last run: target vs generated'+(gd.basis==='incl'?' (incl. GST)':' (taxable)')+'</div><div class="tw"><table><tr><th>GST rate</th><th class="n">Target</th><th class="n">Generated</th><th class="n">Difference</th></tr>'+gd.res.map(r=>'<tr><td>'+r.g+'%</td><td class="n">'+inr(r.t)+'</td><td class="n">'+inr(r.a)+'</td><td class="n">'+inr(r.a-r.t)+'</td></tr>').join('')+'</table></div>'}
+function amtUi(s,st){s.tg=s.tg||{};const sl=[...new Set([...SLAB,...st.map(x=>x.gst)])].sort((a,b)=>a-b),inc=gd.basis==='incl';
+ return '<div class="sec">Sales amount by GST rate</div><div class="g"><div class="f"><label>Amount entered is</label><select onchange="gd.basis=this.value"><option value="excl"'+(inc?'':' selected')+'>Taxable value (excl. GST)</option><option value="incl"'+(inc?' selected':'')+'>Total (incl. GST)</option></select></div><div class="f"><label>One GST rate per invoice</label><select onchange="set(\'single\',+this.value)"><option value="0"'+(+s.single?'':' selected')+'>No, mix rates</option><option value="1"'+(+s.single?' selected':'')+'>Yes</option></select></div></div>'
+ +'<div class="g">'+sl.map(g=>'<div class="f"><label>GST '+g+'% · stock '+st.filter(x=>x.gst===g).reduce((a,x)=>a+Math.max(x.bal,0),0)+' units</label><input type="number" min="0" value="'+(s.tg[g]||'')+'" placeholder="₹ 0" onchange="stg('+g+',this.value)"></div>').join('')+'</div>'
+ +'<div class="m">Invoices are built from your stock so each rate reaches its amount (within about one unit price). The number of invoices comes from the day list above.</div>'+resUi()}
+function hsnTbl(b){const R=hsnRows(cur,b);if(!R.length)return'';const T={Qty:0,Taxable:0,Tax:0,Total:0};R.forEach(r=>{T.Qty+=r.Qty;T.Taxable+=r.Taxable;T.Tax+=r.Tax;T.Total+=r.Total});
+ return '<div class="sec" style="margin-top:14px">HSN summary report</div><div class="tw"><table><tr><th>HSN</th><th class="n">GST%</th><th class="n">Qty</th><th class="n">Taxable</th><th class="n">Tax</th><th class="n">Total</th></tr>'+R.map(r=>'<tr><td>'+esc(r.HSN)+'</td><td class="n">'+r['GST%']+'%</td><td class="n">'+r.Qty+'</td><td class="n">'+inr(r.Taxable)+'</td><td class="n">'+inr(r.Tax)+'</td><td class="n">'+inr(r.Total)+'</td></tr>').join('')+'<tr style="font-weight:600"><td>Total</td><td></td><td class="n">'+r2(T.Qty)+'</td><td class="n">'+inr(r2(T.Taxable))+'</td><td class="n">'+inr(r2(T.Tax))+'</td><td class="n">'+inr(r2(T.Total))+'</td></tr></table></div>'}
+function gstTbl(b){const R=gstRows(cur,b);if(!R.length)return'';const k=Object.keys(R[0]);
+ return '<div class="sec" style="margin-top:14px">Sales by GST rate</div><div class="tw"><table><tr>'+k.map((c,i)=>'<th class="'+(i?'n':'')+'">'+c+'</th>').join('')+'</tr>'+R.map((r,j)=>'<tr'+(j===R.length-1?' style="font-weight:600"':'')+'>'+k.map((c,i)=>'<td class="'+(i?'n':'')+'">'+(i?inr(r[c]):r[c])+'</td>').join('')+'</tr>').join('')+'</table></div>'}
+const modeUi=()=>'<div class="g"><div class="f"><label>Generate sales</label><select onchange="gd.mode=this.value;render()"><option value="random"'+(gd.mode==='amount'?'':' selected')+'>Randomly from stock</option><option value="amount"'+(gd.mode==='amount'?' selected':'')+'>By sales amount (GST-rate wise)</option></select></div></div>';
+/* ---------- date range helpers ---------- */
+function dflD(){if(!gd.d1||!gd.d2){const t=new Date(),f=new Date();f.setDate(t.getDate()-6);gd.d1=gd.d1||iso(f);gd.d2=gd.d2||iso(t)}if(!days.length)mk(true)}
+function setD(k,val){gd[k]=val;if(gd.d1&&gd.d2&&gd.d2<gd.d1){if(k==='d1'){gd.d2=gd.d1;$('d2').value=gd.d2}else{gd.d1=gd.d2;$('d1').value=gd.d1}}$('d2').min=gd.d1;gd.dirty=true}
+function setDc(val){gd.dc=Math.max(0,+val||0);gd.dirty=true}
+function setRm(k,val){gd[k]=Math.max(0,+val||0)}
+function randDays(){const a=gd.rmin??1,b=Math.max(a,gd.rmax??5);days.forEach(d=>d.count=rnd(a,b));render();toast('Random sales per day set')}
+function preset(k){const t=new Date(),a=new Date(t),b=new Date(t);
+ if(k==='w')a.setDate(t.getDate()-6);
+ if(k==='m')a.setDate(1);
+ if(k==='p'){a.setMonth(t.getMonth()-1,1);b.setDate(0)}
+ gd.d1=iso(a);gd.d2=iso(b);mk(true);render()}
+const presets=()=>'<div style="margin-bottom:8px"><span class="m">Quick range: </span><button class="btn x" onclick="preset(\'t\')">Today</button><button class="btn x" onclick="preset(\'w\')">Last 7 days</button><button class="btn x" onclick="preset(\'m\')">This month</button><button class="btn x" onclick="preset(\'p\')">Last month</button></div>';
+/* ---------- exports & invoices ---------- */
+const mine=k=>db[k].filter(r=>r.Shop===cur);
+const ON=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],TN=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+const w2=n=>n<20?ON[n]:TN[Math.floor(n/10)]+(n%10?' '+ON[n%10]:'');
+const w3=n=>(n>=100?ON[Math.floor(n/100)]+' Hundred'+(n%100?' ':''):'')+(n%100?w2(n%100):'');
+function inw(x){const r=Math.floor(x),p=Math.round((x-r)*100);let o='';const c=Math.floor(r/1e7),l=Math.floor(r/1e5)%100,t=Math.floor(r/1e3)%100,h=r%1000;
+ if(c)o+=w3(c)+' Crore ';if(l)o+=w2(l)+' Lakh ';if(t)o+=w2(t)+' Thousand ';if(h)o+=w3(h);
+ return (o.trim()||'Zero')+' Rupees'+(p?' and '+w2(p)+' Paise':'')+' Only'}
+const INV_CSS=`@page{size:A4;margin:10mm}*{box-sizing:border-box}
+body{margin:0;font:12.5px/1.45 'Segoe UI',Arial,sans-serif;color:#1c2130;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{page-break-after:always;border:1px solid #d6d9e5;border-radius:8px;overflow:hidden;min-height:272mm;display:flex;flex-direction:column;margin:0 0 12px}
+.pg:last-child{page-break-after:auto;margin:0}
+.top{background:#4f46e5;color:#fff;padding:20px 24px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.top h1{margin:0 0 4px;font-size:23px;letter-spacing:-.3px}.top p{margin:0;opacity:.9;font-size:12px}
+.tt{text-align:right}.tt b{display:block;font-size:20px;letter-spacing:2.5px}.tt span{font-size:11px;opacity:.85}
+.meta{display:flex;border-bottom:1px solid #d6d9e5}.meta>div{flex:1;padding:14px 24px}.meta>div+div{border-left:1px solid #d6d9e5}
+.k{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#6a7286;margin-bottom:3px}
+.meta b{font-size:14px}.meta p{margin:2px 0 0;color:#4a5165}
+.body{padding:18px 24px;flex:1}
+table{width:100%;border-collapse:collapse}
+.it th{background:#eceeff;color:#3730a3;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;padding:9px 10px;text-align:left;border-bottom:2px solid #4f46e5}
+.it td{padding:9px 10px;border-bottom:1px solid #e6e8f0}.it tr:nth-child(even) td{background:#fafbfe}
+.n{text-align:right}.c{text-align:center}
+.sum{display:flex;gap:24px;margin-top:20px;align-items:flex-start}
+.sum .l{flex:1.2}.sum .r{flex:1}
+.bk{font-size:11.5px}.bk th{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#6a7286;text-align:left;padding:6px 8px;border-bottom:1px solid #d6d9e5}.bk td{padding:6px 8px;border-bottom:1px solid #eef0f5}
+.words{margin-top:14px;padding:10px 12px;background:#f5f6fb;border-radius:6px;font-size:12px}.words b{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#6a7286;margin-bottom:2px}
+.tot td{padding:7px 10px;border-bottom:1px solid #eef0f5}.tot tr:last-child td{background:#4f46e5;color:#fff;font-size:15px;font-weight:700;border:0}
+.ft{display:flex;justify-content:space-between;align-items:flex-end;padding:16px 24px;border-top:1px solid #d6d9e5;font-size:11px;color:#6a7286}
+.top h1{font-size:24px;margin:0 0 6px}.top p{margin:2px 0}.it td.n,.it th.n,.bk td.n,.tot td.n{font-variant-numeric:tabular-nums;white-space:nowrap}.tot td{white-space:nowrap}.meta{page-break-inside:avoid}.ft{page-break-inside:avoid}@media print{.pg{border:none;border-radius:0}}
+.it th.n,.bk th.n,.tot td.n{text-align:right}.it th.c,.it td.c{text-align:center}.top .tt{flex:none;min-width:150px}.sum .r{display:flex;justify-content:flex-end}.sum .r table{width:auto;min-width:300px}
+.hsn{margin-top:10px;padding:0 24px}.hsn table{width:100%}.split{display:flex;justify-content:space-between;gap:16px;margin-top:12px}.split>.l{flex:1}.split>.r{width:44%}.sigimg{height:50px;display:block;margin:0 auto 2px;background:#fff;border-radius:4px}.sigl{font-size:11px;text-align:center}.pg{width:100%}.top{background:var(--acc)}.it th{color:var(--acc);border-bottom-color:var(--acc)}.tpl-formal{border:2px solid #1c2130;padding:0;border-radius:0}.cl-title{text-align:center;font-weight:700;letter-spacing:4px;padding:7px;background:var(--acc);color:#fff}.cl-shop{text-align:center;padding:10px;border-bottom:1px solid #1c2130}.cl-shop h1{font-size:24px;margin:0;color:#1c2130}.cl-shop p{margin:2px 0}.cl-info{width:100%;border-collapse:collapse}.cl-info td{border:1px solid #1c2130;border-top:none;padding:8px;vertical-align:top;width:33%}.cl-info .k{font-size:10px;text-transform:uppercase;color:#5b6375}.tpl-formal .body,.tpl-formal .hsn,.tpl-formal .ft{padding:0 12px}.tpl-formal .it{border-collapse:collapse;margin-top:10px}.tpl-formal .it th,.tpl-formal .it td{border:1px solid #1c2130}.tpl-formal .it th{background:#e8ecf5;color:#1c2130;border-bottom:2px solid #1c2130}.tpl-formal .tot tr:last-child td{background:var(--acc);color:#fff;font-weight:700}.tpl-elegant{border:none;border-radius:0;padding:0;font-family:Georgia,'Times New Roman',serif}.tpl-elegant .hsn{padding:0}.el-frame{flex:1;border:3px double var(--acc);padding:22px 26px;display:flex;flex-direction:column}.el-head{text-align:center;margin-bottom:14px}.el-orn{color:var(--acc);letter-spacing:8px;font-size:11px}.el-head h1{font-size:30px;font-weight:400;letter-spacing:2px;margin:4px 0;text-transform:uppercase}.el-head p{margin:2px 0;color:#4a5165}.el-title{display:inline-block;margin-top:10px;padding:3px 22px;border-top:1px solid var(--acc);border-bottom:1px solid var(--acc);color:var(--acc);letter-spacing:6px;font-size:13px}.el-cols{display:flex;justify-content:space-between;gap:20px;padding:10px 0;margin-bottom:12px;border-bottom:1px solid #d6d9e5}.el-r{text-align:right}.el-r div{margin:2px 0}.el-r .k{display:inline;margin-right:8px}.tpl-elegant .it th{background:none;color:var(--acc);border-top:1px solid var(--acc);border-bottom:1px solid var(--acc);font-family:Georgia,serif}.tpl-elegant .it td{border-bottom:1px dotted #b8bdcc}.tpl-elegant .it tr:nth-child(even) td{background:none}.tpl-elegant .tot tr:last-child td{border-top:1px solid var(--acc);border-bottom:3px double var(--acc);font-weight:700;color:var(--acc);font-size:14px}.el-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;padding-top:18px;font-size:11px;color:#4a5165}.tpl-receipt{width:100%;margin:0;padding:16mm 18mm;font-family:'Courier New',monospace;font-size:14px;border:none;border-radius:0}.dash{border-top:1px dashed var(--acc);margin:7px 0}.rc-h{text-align:center}.rc-h h1{font-size:24px;margin:0 0 2px;color:var(--acc)}.rc-i{margin:5px 0}.rc-r,.rc-t{display:flex;justify-content:space-between;gap:8px}.rc-t.g{font-weight:700;font-size:17px;border-top:1px dashed var(--acc);border-bottom:1px dashed var(--acc);padding:5px 0;margin-top:5px}.tpl-receipt .hsn{padding:0}.tpl-receipt .hsn table{font-size:12px}.tpl-receipt .words{margin-top:8px}
+.sig{text-align:center;color:#1c2130}.sig div{height:34px}.sig span{display:block;border-top:1px solid #1c2130;padding-top:4px;min-width:170px;font-weight:600}`;
+function pr(dl,g){const s=shop(),b=g&&s.lastB?s.lastB.id:'',sa=mine('sales').filter(r=>!b||r.Batch===b);if(!sa.length)return alert('No invoices yet');const intra=s.supply==='intra',by={};mine('lines').forEach(l=>(by[l.InvoiceNo]=by[l.InvoiceNo]||[]).push(l));
+ const m=n=>Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const T=['formal','elegant','receipt'].includes(s.tpl)?s.tpl:(s.tpl==='sidebar'?'elegant':'classic'),DEF={classic:'#4f46e5',formal:'#111827',elegant:'#7f1d1d',receipt:'#000000'};
+ const sigHtml=s.sigOn&&s.sig?'<img class="sigimg" src="'+s.sig+'"><div class="sigl">Authorised signatory</div>':'<div class="sigl"></div>';
+ const pages=sa.map(r=>{const L=by[r.InvoiceNo]||[],sl={},hs={};
+  L.forEach(l=>{const x=sl[l['GST%']]||(sl[l['GST%']]={g:l['GST%'],t:0,x:0});x.t+=l.Taxable;x.x+=l.GST;const k=(l.HSN||'-')+'|'+l['GST%'];const h=hs[k]||(hs[k]={h:l.HSN||'-',g:l['GST%'],q:0,t:0,x:0});h.q+=+l.Qty||0;h.t+=l.Taxable;h.x+=l.GST});
+  const brk=Object.values(sl).sort((a,b)=>a.g-b.g).map(x=>`<tr><td>${x.g}%</td><td class="n">${m(x.t)}</td>${intra?`<td class="n">${m(x.x/2)}</td><td class="n">${m(x.x/2)}</td>`:`<td class="n">${m(x.x)}</td>`}<td class="n">${m(x.x)}</td></tr>`).join('');
+  const hsnT=`<div class="hsn"><b>HSN summary</b><table class="bk"><tr><th>HSN</th><th class="n">Qty</th><th class="n">Taxable</th><th class="n">GST%</th><th class="n">Tax</th></tr>${Object.values(hs).map(x=>`<tr><td>${esc(x.h)}</td><td class="n">${x.q}</td><td class="n">${m(x.t)}</td><td class="n">${x.g}%</td><td class="n">${m(x.x)}</td></tr>`).join('')}</table></div>`;
+  const taxRows=intra?`<tr><td>CGST</td><td class="n">${m(r.CGST)}</td></tr><tr><td>SGST</td><td class="n">${m(r.SGST)}</td></tr>`:`<tr><td>IGST</td><td class="n">${m(r.IGST)}</td></tr>`;
+  const rr=(r.RoundOff!=null&&+r.RoundOff!==0)?`<tr><td>Round off</td><td class="n">${r.RoundOff<0?'−':''}${m(Math.abs(r.RoundOff))}</td></tr>`:'';
+  const items=`<table class="it"><tr><th class="c">S.No</th><th>Description</th><th>HSN</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Taxable</th><th class="c">GST</th><th class="n">Amount</th></tr>${L.map((l,i)=>`<tr><td class="c">${i+1}</td><td>${esc(l.Item)}</td><td>${esc(l.HSN)}</td><td class="n">${l.Qty}</td><td class="n">${m(l.Rate)}</td><td class="n">${m(l.Taxable)}</td><td class="c">${l['GST%']}%</td><td class="n">${m(l.Amount)}</td></tr>`).join('')}</table>`;
+  const tot=`<table class="tot"><tr><td>Taxable value</td><td class="n">${m(r.Taxable)}</td></tr>${taxRows}${rr}<tr><td>Grand total</td><td class="n">₹ ${m(r.Total)}</td></tr></table>`;
+  const words=`<div class="words"><b>Amount in words</b>${inw(r.Total)}</div>`;
+  const bkT=`<table class="bk"><tr><th>GST rate</th><th class="n">Taxable</th>${intra?'<th class="n">CGST</th><th class="n">SGST</th>':'<th class="n">IGST</th>'}<th class="n">Total tax</th></tr>${brk}</table>`;
+  const billed=`<b>${esc(r.Customer)}</b>`;
+  const meta=[['Invoice no',esc(r.InvoiceNo)],['Date'+(r.Time?' &amp; time':''),r.Date+(r.Time?' '+r.Time:'')],['Supply',intra?'Intra-state':'Inter-state']];
+  const shopBlock=`<h1>${esc(s.name)}</h1><p>${esc(s.address)}</p><p>${s.gstin?'GSTIN: '+esc(s.gstin):''}</p>`;
+  const foot=`<div class="ft"><div>Thank you for your business.<br>This is a computer-generated invoice.</div>${sigHtml}</div>`;
+  let body;
+  if(T==='elegant'){
+   body=`<div class="el-frame"><div class="el-head"><div class="el-orn">◆ ◆ ◆</div><h1>${esc(s.name)}</h1><p>${esc(s.address)}</p><p>${s.gstin?'GSTIN: '+esc(s.gstin):''}</p><div class="el-title">TAX INVOICE</div></div>`+
+   `<div class="el-cols"><div><div class="k">Billed to</div>${billed}</div><div class="el-r"><div><span class="k">Invoice no</span><b>${esc(r.InvoiceNo)}</b></div><div><span class="k">Date${r.Time?' &amp; time':''}</span><b>${r.Date}${r.Time?' '+r.Time:''}</b></div><div><span class="k">Supply</span><b>${intra?'Intra-state':'Inter-state'}</b></div></div></div>`+
+   `${items}<div class="split"><div class="l">${bkT}${words}</div><div class="r">${tot}</div></div>${hsnT}<div class="el-foot"><div>Thank you for your business.<br>This is a computer-generated invoice.</div><div>${sigHtml}</div></div></div>`;
+  } else if(T==='receipt'){
+   const rl=L.map((l,i)=>`<div class="rc-i"><div>${i+1}. ${esc(l.Item)}</div><div class="rc-r"><span>${l.Qty} x ${m(l.Rate)} · HSN ${esc(l.HSN)} · ${l['GST%']}%</span><span>${m(l.Amount)}</span></div></div>`).join('');
+   const rt=(a,b)=>`<div class="rc-t"><span>${a}</span><span>${b}</span></div>`;
+   body=`<div class="rc-h"><h1>${esc(s.name)}</h1><div>${esc(s.address)}</div><div>${s.gstin?'GSTIN: '+esc(s.gstin):''}</div></div><div class="dash"></div><div class="rc-h"><b>TAX INVOICE</b></div><div class="dash"></div>`+
+   `<div>Inv no: ${esc(r.InvoiceNo)}<br>Date: ${r.Date}${r.Time?' '+r.Time:''}<br>Bill to: ${esc(r.Customer)}<br>Supply: ${intra?'Intra-state':'Inter-state'}</div><div class="dash"></div>`+rl+`<div class="dash"></div>`+
+   rt('Taxable',m(r.Taxable))+(intra?rt('CGST',m(r.CGST))+rt('SGST',m(r.SGST)):rt('IGST',m(r.IGST)))+((r.RoundOff!=null&&+r.RoundOff!==0)?rt('Round off',(r.RoundOff<0?'−':'')+m(Math.abs(r.RoundOff))):'')+
+   `<div class="rc-t g"><span>TOTAL</span><span>₹ ${m(r.Total)}</span></div>${words}${hsnT}<div class="dash"></div><div class="rc-h">${sigHtml}<div>Thank you! Visit again</div></div>`;
+  } else if(T==='formal'){
+   body=`<div class="cl-title">TAX INVOICE</div><div class="cl-shop"><h1>${esc(s.name)}</h1><p>${esc(s.address)}</p><p>${s.gstin?'GSTIN: '+esc(s.gstin):''}</p></div>`+
+   `<table class="cl-info"><tr><td><div class="k">Billed to</div>${billed}</td><td><div class="k">Invoice no</div><b>${esc(r.InvoiceNo)}</b><div class="k" style="margin-top:6px">Date${r.Time?' &amp; time':''}</div><b>${r.Date}${r.Time?' '+r.Time:''}</b></td><td><div class="k">Supply</div><b>${intra?'Intra-state':'Inter-state'}</b></td></tr></table>`+
+   `<div class="body">${items}<div class="sum"><div class="l">${bkT}<div class="words"><b>Amount in words</b>${inw(r.Total)}</div></div><div class="r">${tot}</div></div></div>${hsnT}${foot}`;
+  } else {
+   body=`<div class="top"><div>${shopBlock}</div><div class="tt"><b>TAX INVOICE</b><span>Original for recipient</span></div></div>`+
+   `<div class="meta"><div><div class="k">Billed to</div>${billed}</div>${meta.map(x=>`<div><div class="k">${x[0]}</div><b>${x[1]}</b></div>`).join('')}</div>`+
+   `<div class="body">${items}<div class="sum"><div class="l">${bkT}<div class="words"><b>Amount in words</b>${inw(r.Total)}</div></div><div class="r">${tot}</div></div></div>${hsnT}${foot}`;
+  }
+  return `<div class="pg tpl-${T}">${body}</div>`}).join('');
+ const H='<html><head><meta charset="utf-8"><title>'+esc(s.name)+' invoices</title><style>:root{--acc:'+(s.bw?'#111111':(s.col||DEF[T]))+'}'+(s.bw?'html{filter:grayscale(1)}':'')+INV_CSS+'</style></head><body>'+pages+'</body></html>';
+ if(dl){dlb(new Blob([H],{type:'text/html'}),s.name+(g?'-generated-invoices.html':'-invoices.html'));return}
+ const w=window.open('','_blank');if(!w)return alert('Allow pop-ups to print');w.document.write(H);w.document.close();setTimeout(()=>w.print(),400)}
+/* ---------- render ---------- */
+const empty=(h,p,b)=>'<div class="empty"><h3>'+h+'</h3><p>'+p+'</p>'+(b||'')+'</div>';
+function tPu(){const rows=db.purchase.map((p,i)=>[p,i]).filter(x=>x[0].Shop===cur),li=shop().lastI&&rows.some(x=>x[0].Batch===shop().lastI);
+ return '<button class="btn p" onclick="puForm(-1)">+ Add purchase</button><button class="btn" onclick="$(\'fpu\').click()">Import Excel</button><button class="btn" onclick="tpl()">Download template</button>'+(rows.length?'<button class="btn" onclick="exPu()">Export</button>':'')+(li?'<button class="btn" onclick="undoImport()">Undo last import</button>':'')
+ +(rows.length?'<div class="tw"><table><tr><th>Date</th><th>Bill no</th><th>Supplier</th><th>Item</th><th>HSN</th><th class="n">Rate</th><th class="n">GST%</th><th class="n">Qty</th><th></th></tr>'+rows.map(x=>{const p=x[0];return '<tr><td>'+esc(p.Date)+'</td><td>'+esc(p.BillNo)+'</td><td>'+esc(p.Supplier)+'</td><td>'+esc(p.Item)+'</td><td>'+esc(p.HSN)+'</td><td class="n">'+p.Rate+'</td><td class="n">'+p['GST%']+'</td><td class="n">'+p.Qty+'</td><td><button class="btn x" onclick="puForm('+x[1]+')">Edit</button><button class="btn x d" onclick="puDel('+x[1]+')">✕</button></td></tr>'}).join('')+'</table></div>':empty('No purchases yet','Add purchases or import an Excel file. Stock is calculated from this register.'))}
+function tGen(s,st){dflD();return modeUi()+presets()+'<div class="g"><div class="f"><label>From date</label><input id="d1" type="date" value="'+gd.d1+'" onchange="setD(\'d1\',this.value)"></div><div class="f"><label>To date</label><input id="d2" type="date" min="'+gd.d1+'" value="'+gd.d2+'" onchange="setD(\'d2\',this.value)"></div><div class="f"><label>Default invoices / day</label><input type="number" min="0" value="'+gd.dc+'" onchange="setDc(this.value)"></div></div>'
+ +'<button class="btn" onclick="mk()">Build day list</button><span class="m">Changed dates or the default count? Click Build day list to refresh.</span>'+(days.length?'<div class="tw days"><table><tr><th>Date</th><th>Invoices</th></tr>'+days.map((d,i)=>'<tr><td>'+fd(d.date)+'</td><td><input type="number" min="0" value="'+d.count+'" onchange="days['+i+'].count=+this.value"></td></tr>').join('')+'</table></div>'+(gd.mode==='amount'?amtUi(s,st):'')+'<div class="g" style="grid-template-columns:1fr 1fr;max-width:360px"><div class="f"><label>Min sales / day</label><input type="number" min="0" value="'+(gd.rmin??1)+'" onchange="setRm(\'rmin\',this.value)"></div><div class="f"><label>Max sales / day</label><input type="number" min="0" value="'+(gd.rmax??5)+'" onchange="setRm(\'rmax\',this.value)"></div></div><button class="btn" onclick="randDays()">Random sales per day</button><button class="btn p" onclick="askGen()">'+(gd.mode==='amount'?'Generate by sales amount':'Generate sales register')+'</button><div class="m">'+days.length+' days · '+days.reduce((a,d)=>a+d.count,0)+' invoices · numbering continues from '+esc(s.prefix)+String(s.next).padStart(4,'0')+'. Margins and limits come from Settings.</div>':'<div class="m" style="margin-top:6px">Pick a date range, then fine-tune the invoice count for each day.</div>')}
+function tSet(s){const sl=[...new Set([...SLAB,...stock(cur).map(x=>x.gst)])].sort((a,b)=>a-b),N=(k,l,t)=>'<div class="f"><label>'+l+'</label><input type="'+(t||'number')+'" value="'+esc(s[k])+'" onchange="set(\''+k+'\','+(t?'this.value':'+this.value')+')"></div>';
+ return '<div class="sec" style="margin-top:0">Margin on purchase rate, by GST slab (%)</div><div class="g">'+sl.map(g=>'<div class="f"><label>GST '+g+'%</label><input type="number" step="0.1" value="'+(s.mg[g]??10)+'" onchange="smg('+g+',this.value)"></div>').join('')+'</div>'
+ +'<div class="sec">Invoice numbering & supply</div><div class="g">'+N('prefix','Invoice prefix','text')+N('next','Next invoice number')+'<div class="f"><label>Supply type</label><select onchange="set(\'supply\',this.value)"><option value="intra"'+(s.supply==='intra'?' selected':'')+'>Intra-state (CGST+SGST)</option><option value="inter"'+(s.supply==='inter'?' selected':'')+'>Inter-state (IGST)</option></select></div></div>'
+ +'<div class="sec">Invoice time</div><div class="g"><div class="f"><label>Include time</label><select onchange="set(\'inc\',+this.value)"><option value="1"'+(+s.inc?' selected':'')+'>Yes</option><option value="0"'+(+s.inc?'':' selected')+'>No</option></select></div>'+N('t1','Opening time','time')+N('t2','Closing time','time')+'</div><div class="m">Times are random within opening hours and sorted, so invoice numbers rise with time.</div>'
+ +'<div class="sec">Invoice size</div><div class="g">'+N('i1','Items / invoice (min)')+N('i2','Items / invoice (max)')+N('q1','Qty / item (min)')+N('q2','Qty / item (max)')+'</div>'
+ +'<div class="f"><label>Customer names (one per line)</label><textarea rows="3" onchange="set(\'cust\',this.value)">'+esc(s.cust)+'</textarea></div>'
+ +'<div class="sec">Invoice signature</div><div class="g"><div class="f"><label>Print signature on invoices</label><select onchange="set(\'sigOn\',+this.value)"><option value="1"'+(+s.sigOn&&s.sig?' selected':'')+'>Yes</option><option value="0"'+(+s.sigOn&&s.sig?'':' selected')+'>No</option></select></div><div class="f"><label>Upload signature (PNG, under 300 KB)</label><input type="file" accept="image/png" onchange="sigUp(this)"></div></div>'
+ +(s.sig?'<div style="margin:6px 0"><img src="'+s.sig+'" style="max-height:60px;background:#fff;border:1px solid var(--bd);border-radius:6px;padding:4px"> <button class="btn x d" onclick="clrSig()">Remove signature</button></div>':'<div class="m">No signature uploaded.</div>')+TPLUI(s)}
+function TPLUI(s){return '<div class="sec">Invoice template (per shop)</div><div class="g"><div class="f"><label>Print style</label><select onchange="set(\'tpl\',this.value)">'+['classic','formal','elegant','receipt'].map(x=>'<option value="'+x+'"'+((s.tpl||'classic')===x?' selected':'')+'>'+x[0].toUpperCase()+x.slice(1)+'</option>').join('')+'</select></div><div class="f"><label>Colour (blank = style colour)</label><input type="color" value="'+(s.col||'#2563eb')+'" onchange="set(\'col\',this.value)"> <button class="btn" onclick="set(\'col\',\'\')">Use style colour</button></div><div class="f"><label>Print colour</label><select onchange="set(\'bw\',+this.value)"><option value="0"'+(+s.bw?'':' selected')+'>Colour</option><option value="1"'+(+s.bw?' selected':'')+'>Black &amp; white</option></select></div></div>'}
+function shopCol(s){return (s.col||'#2563eb').replace('#','').toUpperCase()}
+function sigUp(inp){const f=inp.files[0];inp.value='';if(!f)return;if(f.type!=='image/png')return alert('Choose a PNG file');if(f.size>300000)return alert('Use a PNG under 300 KB');const r=new FileReader();r.onload=()=>{const s=shop();s.sig=r.result;s.sigOn=1;persist();render();toast('Signature saved')};r.readAsDataURL(f)}
+function clrSig(){const s=shop();s.sig='';s.sigOn=0;persist();render();toast('Signature removed')}
+/* ---------- stock (single source of truth: purchases minus sales) ---------- */
+const nk=s=>String(s??'').trim().replace(/\s+/g,' ').toLowerCase(),cl=s=>String(s??'').trim().replace(/\s+/g,' ');
+function stock(id,pl){const m={};(pl||db.purchase.filter(p=>p.Shop===id)).forEach(p=>{const k=nk(p.Item),x=m[k]||(m[k]={key:k,item:cl(p.Item),pq:0,pv:0,sold:0}),q=+p.Qty||0;x.pq+=q;x.pv+=q*(+p.Rate||0);x.hsn=p.HSN;x.gst=+p['GST%']||0;x.item=cl(p.Item)});
+ db.lines.forEach(l=>{if(l.Shop===id){const k=nk(l.Item),x=m[k]||(m[k]={key:k,item:cl(l.Item),pq:0,pv:0,sold:0,hsn:l.HSN,gst:+l['GST%']||0});x.sold+=+l.Qty||0}});
+ return Object.values(m).map(x=>({...x,rate:x.pq?r2(x.pv/x.pq):0,bal:r2(x.pq-x.sold)}))}
+const negItems=(id,pl)=>stock(id,pl).filter(x=>x.bal<-0.0001);
+/* ---------- modal ---------- */
+function modal(t,body,ok,okText){$('md').innerHTML='<div class="mb"><h3>'+t+'</h3>'+body+'<div class="ma"><button class="btn" onclick="cm()">Cancel</button><button class="btn p" id="mok">'+(okText||'Save')+'</button></div></div>';$('md').classList.add('on');$('mok').onclick=()=>{if(ok()!==false)cm()}}
+/* ---------- shops ---------- */
+function shopForm(id){const s=db.shops.find(x=>x.id===id)||{name:'',gstin:'',address:''};
+ modal(id?'Edit shop':'Add shop',fld('fn','Shop name',s.name)+fld('fg','GSTIN',s.gstin)+fld('fa','Address',s.address)+(id?'':'<div class="m">A folder with this name and its Excel workbook will be created inside your database folder.</div>'),()=>{
+ if(!v('fn')){toast('Enter shop name');return false}
+ const t=id?s:dflt();t.name=v('fn');t.gstin=v('fg');t.address=v('fa');if(!id){db.shops.push(t);cur=t.id;tab='purchase'}persist(id?'':'new-shop');render();toast(id?'Shop updated':'Shop added')})}
+function delShop(id){const s=db.shops.find(x=>x.id===id);
+ modal('Delete shop?','<p>This removes <b>'+esc(s.name)+'</b> with all purchases, sales and invoices from the app.'+(root?' Its folder on disk is only marked as removed, so the files and backups are kept.':'')+'</p>'+fld('cf','Type DELETE to confirm',''),()=>{
+ if(v('cf')!=='DELETE'){toast('Type DELETE to confirm');return false}
+ (async()=>{if(root&&rootOk&&s.folder){try{const d=await root.getDirectoryHandle(s.folder),w=await(await d.getFileHandle('.shopbooks-removed',{create:true})).createWritable();await w.write('removed');await w.close()}catch(e){}}
+  db.shops=db.shops.filter(x=>x.id!==id);['purchase','sales','lines'].forEach(k=>db[k]=db[k].filter(r=>r.Shop!==id));delete wq[id];cur=null;cache();render();toast('Shop removed')})()},'Delete shop')}
+/* ---------- purchase register ---------- */
+function puForm(i){const p=i>=0?db.purchase[i]:{Date:today(),BillNo:'',Supplier:'',Item:'',HSN:'',Rate:'',['GST%']:18,Qty:''};
+ modal(i>=0?'Edit purchase':'Add purchase',fld('pd','Date',p.Date.split('-').reverse().join('-'),'date')+fld('pb','Bill no',p.BillNo)+fld('ps','Supplier',p.Supplier)+fld('pi','Item',p.Item)+fld('ph','HSN',p.HSN)+fld('pr','Purchase rate (excl. GST)',p.Rate,'number')+fld('pg','GST %',p['GST%'],'number')+fld('pq','Quantity',p.Qty,'number'),()=>{
+ if(!v('pi')||!(+v('pr')>0)||!(+v('pq')>0)){toast('Item, rate and quantity are required');return false}
+ const r={Shop:cur,Date:v('pd')?fd(v('pd')):today(),BillNo:cl(v('pb')),Supplier:cl(v('ps')),Item:cl(v('pi')),HSN:cl(v('ph')),Rate:+v('pr'),'GST%':+v('pg')||0,Qty:+v('pq'),Batch:i>=0?(db.purchase[i].Batch||''):''};
+ const pl=db.purchase.filter(x=>x.Shop===cur),np=pl.slice(),ix=i>=0?pl.indexOf(db.purchase[i]):-1;if(ix>=0)np[ix]=r;else np.push(r);
+ const ng=negItems(cur,np);if(ng.length){toast('Not allowed: '+ng[0].item+' would have less stock than already sold');return false}
+ if(i>=0)db.purchase[i]=r;else db.purchase.push(r);persist();render();toast('Purchase saved')})}
+function puDel(i){const p=db.purchase[i],ng=negItems(cur,db.purchase.filter(x=>x.Shop===cur&&x!==p));
+ if(ng.length)return toast('Cannot delete: '+ng[0].item+' stock would go below zero');return ask('Delete this purchase row?',()=>{db.purchase.splice(i,1);persist();render();toast('Row deleted')},'Delete')}
+function exPu(){saveX([{n:'Purchase Register',r:mine('purchase').map(strip),c:'0E9F6E',sum:['Qty']}],shop().name+' purchase register.xlsx')}
+function tpl(){saveX([{n:'Purchase Template',r:[{Date:today(),BillNo:'B-101',Supplier:'ABC Distributors',Item:'Sample Item A',HSN:'1234',Rate:100,'GST%':18,Qty:200},{Date:today(),BillNo:'B-102',Supplier:'XYZ Traders',Item:'Sample Item B',HSN:'5678',Rate:250,'GST%':12,Qty:80}],c:'0E9F6E'}],'purchase-template.xlsx')}
+const pk=o=>[nk(o.Item),o.Date,nk(o.BillNo),o.Rate,o.Qty].join('|');
+$('fpu').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
+ try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]),have=new Set(mine('purchase').map(pk)),known=new Set(stock(cur).map(x=>x.key)),ok=[],bad=[],dup=[],nw=new Set(),seen=new Set();
+  rows.forEach((r,i)=>{const o={Shop:cur,Date:nd(pick(r,['date']))||today(),BillNo:cl(pick(r,['bill','invoice','ref'])),Supplier:cl(pick(r,['supplier','vendor','party'])),Item:cl(pick(r,['item','product','description','name'])),HSN:cl(pick(r,['hsn'])),Rate:+pick(r,['rate','price','cost'])||0,'GST%':+pick(r,['gst','tax'])||0,Qty:+pick(r,['qty','quantity'])||0},why=[];
+   if(!o.Item)why.push('item missing');if(!(o.Rate>0))why.push('rate must be above 0');if(!(o.Qty>0))why.push('quantity must be above 0');if(o['GST%']<0||o['GST%']>40)why.push('GST% looks wrong');
+   if(why.length)return bad.push('Row '+(i+2)+': '+why.join(', '));
+   const k=pk(o);if(have.has(k)||seen.has(k))dup.push(o);else{ok.push(o);seen.add(k);if(!known.has(nk(o.Item)))nw.add(o.Item)}});
+  if(!ok.length&&!dup.length)return alert('Nothing can be imported.\n'+(bad.slice(0,6).join('\n')||'The file has no rows.'));
+  const li=a=>a.length?'<div class="m" style="margin:4px 0 10px">'+a.slice(0,8).map(esc).join('<br>')+(a.length>8?'<br>… and '+(a.length-8)+' more':'')+'</div>':'';
+  modal('Import preview','<div class="tiles" style="grid-template-columns:repeat(2,1fr)"><div class="tile"><small>Ready to import</small><b>'+ok.length+'</b></div><div class="tile"><small>New items created</small><b>'+nw.size+'</b></div><div class="tile"><small>Duplicates</small><b>'+dup.length+'</b></div><div class="tile"><small>Rejected rows</small><b>'+bad.length+'</b></div></div>'
+   +(nw.size?'<div class="k"><b>New items</b></div>'+li([...nw]):'')+(bad.length?'<div class="k"><b>Rejected (not imported)</b></div>'+li(bad):'')
+   +(dup.length?'<label style="display:block;margin:8px 0"><input type="checkbox" id="idup" style="width:auto"> Also import the '+dup.length+' duplicate rows</label>':'')
+   +'<div class="m">Stock is added automatically: existing items get more quantity, new items are created. A backup is saved first and you can undo this import.</div>',
+   ()=>{const add=ok.concat($('idup')&&$('idup').checked?dup:[]);if(!add.length){toast('Nothing selected to import');return false}doImport(add,nw.size)},'Import '+ok.length+' rows')}
+ catch(err){alert('Could not read the file: '+err.message)}};
+async function doImport(add,nn){const s=shop(),b='I'+Date.now().toString(36);if(root&&rootOk)await wh(cur,'before-import');
+ add.forEach(o=>o.Batch=b);db.purchase.push(...add);s.lastI=b;persist('after-import');render();toast(add.length+' rows imported · '+nn+' new items'+(root?' · backup saved':''))}
+async function undoImport(){const s=shop(),b=s.lastI,rows=db.purchase.filter(p=>p.Shop===cur&&p.Batch===b);if(!rows.length){s.lastI='';persist();return render()}
+ const ng=negItems(cur,db.purchase.filter(p=>p.Shop===cur&&p.Batch!==b));if(ng.length)return toast('Cannot undo: '+ng[0].item+' has already been sold from this import');
+ modal('Undo last import?','<p>This removes the <b>'+rows.length+'</b> rows added by the last import and reduces stock accordingly.</p>',async()=>{if(root&&rootOk)await wh(cur,'before-undo-import');db.purchase=db.purchase.filter(p=>!(p.Shop===cur&&p.Batch===b));s.lastI='';persist('after-undo-import');render();toast('Import undone')},'Undo import')}
+/* ---------- generate (with round off, batches, confirmation, undo) ---------- */
+function runGen(){const s=shop(),st=stock(s.id).map(x=>({...x})).filter(x=>x.rate>0),cu=s.cust.split('\n').map(x=>x.trim()).filter(Boolean);if(!cu.length)cu.push('Cash Sales');
+ if(!st.some(x=>x.bal>0))return alert('No stock available. Add purchases first.');
+ const i1=+s.i1||1,i2=Math.max(i1,+s.i2||1),q1=+s.q1||1,q2=Math.max(q1,+s.q2||1),intra=s.supply==='intra';let seq=+s.next||1,start=seq,msg='',n=0;curBatch='G'+Date.now().toString(36);
+ outer:for(const d of days){const tms=mkt(s,d.count);
+  for(let i=0;i<d.count;i++){const av=st.filter(x=>x.bal>0).sort(()=>Math.random()-.5);
+   if(!av.length){msg='Stock finished on '+fd(d.date)+'. Remaining days skipped.';break outer}
+   const picks=av.slice(0,Math.min(rnd(i1,i2),av.length)).map(x=>({x,q:Math.min(rnd(q1,q2),x.bal)}));
+   mkInv(s,fd(d.date),tms[i],s.prefix+String(seq++).padStart(4,'0'),cu[rnd(0,cu.length-1)],picks,intra);n++}}
+ finishGen(s,start,seq,n,msg)}
+function finishGen(s,start,seq,n,msg){if(!n){curBatch='';return toast('No invoices were created'+(msg?' · '+msg:''))}
+ s.next=seq;s.lastB={id:curBatch,start,n};persist('after-sales');tab='gsales';render();toast(n+' invoices generated'+(msg?' · '+msg:'')+(root?' · backup saved':''))}
+function mkInv(s,dt,tm,no,cust,picks,intra){let tx=0,gs=0;
+ picks.forEach(p=>{const x=p.x,q=p.q;x.bal=r2(x.bal-q);const m=+(s.mg[x.gst]||0),sr=salePrice(s,x),t=r2(q*sr),g=r2(t*x.gst/100);tx+=t;gs+=g;
+  db.lines.push({Shop:s.id,Date:dt,Time:tm,InvoiceNo:no,Customer:cust,Item:x.item,HSN:x.hsn,Qty:q,CostRate:x.rate,'Margin%':m,Rate:sr,Taxable:t,'GST%':x.gst,GST:g,Amount:r2(t+g),Batch:curBatch})});
+ tx=r2(tx);gs=r2(gs);const h=r2(gs/2),g0=tx+gs,tot=Math.round(g0);
+ db.sales.push({Shop:s.id,Date:dt,Time:tm,InvoiceNo:no,Customer:cust,Taxable:tx,CGST:intra?h:0,SGST:intra?r2(gs-h):0,IGST:intra?0:gs,RoundOff:r2(tot-g0),Total:tot,Batch:curBatch})}
+function rateSum(s){const m={};stock(s.id).filter(x=>x.bal>0&&x.rate>0).forEach(x=>{const k=m[x.gst]||(m[x.gst]={g:x.gst,u:0,t:0,x:0}),t=r2(salePrice(s,x)*x.bal);k.u+=x.bal;k.t+=t;k.x+=r2(t*x.gst/100)});return Object.values(m).sort((a,b)=>a.g-b.g)}
+function ratesUi(s,amt){const R=rateSum(s);if(!R.length)return'';const inc=gd.basis==='incl',T={u:0,t:0,x:0,tg:0,lf:0};
+ const rows=R.map(k=>{const want=amt?+((s.tg||{})[k.g])||0:0,tx=want>0?r2(inc?want/(1+k.g/100):want):0,lf=amt?r2(Math.max(0,k.t-tx)):0;T.u+=k.u;T.t+=k.t;T.x+=k.x;T.tg+=tx;T.lf+=lf;
+  return '<tr><td>'+k.g+'%</td><td class="n">'+r2(k.u)+'</td><td class="n">'+inr(k.t)+'</td><td class="n">'+inr(k.x)+'</td><td class="n">'+inr(r2(k.t+k.x))+'</td>'+(amt?'<td class="n">'+inr(tx)+'</td><td class="n">'+inr(lf)+'</td>':'')+'</tr>'}).join('');
+ return '<div class="m" style="margin:12px 0 4px"><b>Stock by GST rate</b> (taxable at sale price)</div><div class="tw"><table><tr><th>GST</th><th class="n">Units</th><th class="n">Taxable</th><th class="n">Tax</th><th class="n">Total</th>'+(amt?'<th class="n">Target taxable</th><th class="n">Stock left (est.)</th>':'')+'</tr>'+rows+'<tr style="font-weight:600"><td>All</td><td class="n">'+r2(T.u)+'</td><td class="n">'+inr(T.t)+'</td><td class="n">'+inr(T.x)+'</td><td class="n">'+inr(r2(T.t+T.x))+'</td>'+(amt?'<td class="n">'+inr(T.tg)+'</td><td class="n">'+inr(T.lf)+'</td>':'')+'</tr></table></div>'+(amt?'':'<div class="m">Random mode takes stock in random amounts, so the stock left is known only after generation.</div>')}
+function stockSum(s){return stock(s.id).filter(x=>x.bal>0&&x.rate>0).reduce((a,x)=>{const t=r2(salePrice(s,x)*x.bal),g=r2(t*x.gst/100);a.t+=t;a.g+=g;return a},{t:0,g:0})}
+function askGen(){const s=shop();if(gd.dirty)mk(true);if(!days.length)return alert('Build the day list first');
+ const amt=gd.mode==='amount',N=days.reduce((a,d)=>a+d.count,0);if(!N)return alert('Set invoices per day');
+ if(amt&&!Object.values(s.tg||{}).some(a=>+a>0))return alert('Enter a sales amount for at least one GST rate');
+ const set=new Set(days.map(d=>fd(d.date))),ov=db.sales.filter(r=>r.Shop===cur&&set.has(r.Date)).length,st=stock(cur),
+  tg=amt?Object.entries(s.tg).filter(e=>+e[1]>0).map(e=>e[0]+'%: '+inr(e[1])).join(', '):'';
+ modal('Generate sales?','<div class="m" style="margin-bottom:10px">This creates real invoices and reduces stock. A backup is saved automatically and you can undo the last generation.</div><table><tr><td>Shop</td><td><b>'+esc(s.name)+'</b></td></tr><tr><td>Dates</td><td><b>'+fd(days[0].date)+' to '+fd(days[days.length-1].date)+'</b> ('+days.length+' days)</td></tr><tr><td>Invoices</td><td><b>'+N+'</b></td></tr><tr><td>Mode</td><td>'+(amt?'By sales amount · '+esc(tg)+(gd.basis==='incl'?' (incl. GST)':' (taxable)'):'Random from stock')+'</td></tr><tr><td>Stock available</td><td>'+st.reduce((a,x)=>a+Math.max(x.bal,0),0)+' units in '+st.filter(x=>x.bal>0).length+' items</td></tr><tr><td>Stock taxable value</td><td>'+inr(stockSum(s).t)+'</td></tr><tr><td>Stock GST</td><td>'+inr(stockSum(s).g)+'</td></tr><tr><td>Stock total (incl. GST)</td><td><b>'+inr(r2(stockSum(s).t+stockSum(s).g))+'</b></td></tr></table>'
+  +ratesUi(s,amt)+(ov?'<div class="bn r" style="margin-top:12px"><b>'+ov+' invoices already exist on these dates.</b><label style="display:block;margin-top:6px"><input type="checkbox" id="gov" style="width:auto"> Yes, add more sales on these dates</label></div>':''),
+  ()=>{if(ov&&!$('gov').checked){toast('Tick the box to confirm');return false}setTimeout(amt?runAmt:runGen,30)},'Generate')}
+function undoGen(){const s=shop(),b=s.lastB;if(!b)return;const n=db.sales.filter(r=>r.Shop===cur&&r.Batch===b.id).length;if(!n){s.lastB=null;persist();return render()}
+ modal('Undo last generation?','<p>This removes the <b>'+n+'</b> invoices from the last generation and returns their quantities to stock. Numbering goes back to <b>'+esc(s.prefix)+String(b.start).padStart(4,'0')+'</b>.</p>',async()=>{
+  if(root&&rootOk)await wh(cur,'before-undo');['sales','lines'].forEach(k=>db[k]=db[k].filter(r=>!(r.Shop===cur&&r.Batch===b.id)));s.next=b.start;s.lastB=null;persist('after-undo');render();toast('Last generation undone')},'Undo generation')}
+function clr(){modal('Clear all sales?','<p>This deletes <b>every invoice</b> of this shop and returns all sold quantities to stock. A backup is saved first.</p>'+fld('cf','Type DELETE to confirm',''),()=>{
+ if(v('cf')!=='DELETE'){toast('Type DELETE to confirm');return false}
+ (async()=>{if(root&&rootOk)await wh(cur,'before-clear');db.sales=db.sales.filter(r=>r.Shop!==cur);db.lines=db.lines.filter(r=>r.Shop!==cur);const s=shop();s.next=1;s.lastB=null;persist('after-clear');render();toast('Sales cleared')})()},'Clear sales')}
+/* ---------- reports ---------- */
+function gstRows(id=cur,b){const s=db.shops.find(x=>x.id===id),intra=s.supply==='intra',m={},sa=db.sales.filter(r=>r.Shop===id&&(!b||r.Batch===b));
+ db.lines.forEach(l=>{if(l.Shop!==id||(b&&l.Batch!==b))return;const x=m[l['GST%']]||(m[l['GST%']]={g:l['GST%'],t:0,x:0});x.t+=l.Taxable;x.x+=l.GST});
+ const rows=Object.values(m).sort((a,b)=>a.g-b.g).map(x=>({'GST rate':x.g+'%',Taxable:r2(x.t),CGST:intra?r2(x.x/2):0,SGST:intra?r2(x.x/2):0,IGST:intra?0:r2(x.x),'Total tax':r2(x.x),Total:r2(x.t+x.x)}));
+ if(rows.length){const T=k=>r2(rows.reduce((a,r)=>a+r[k],0)),ro=r2(sa.reduce((a,r)=>a+(+r.RoundOff||0),0)),net={'GST rate':'Net total',Taxable:T('Taxable'),CGST:T('CGST'),SGST:T('SGST'),IGST:T('IGST'),'Total tax':T('Total tax'),Total:r2(T('Total')+ro)};
+  rows.push({'GST rate':'Round off',Taxable:0,CGST:0,SGST:0,IGST:0,'Total tax':0,Total:ro});rows.push(net)}return rows}
+function hsnRows(id,b){const m={};db.lines.forEach(l=>{if(l.Shop!==id||(b&&l.Batch!==b))return;const k=(l.HSN||'-')+'|'+l['GST%'];const x=m[k]||(m[k]={HSN:l.HSN||'-',GST:+l['GST%']||0,Qty:0,Taxable:0,Tax:0});x.Qty+=+l.Qty||0;x.Taxable+=+l.Taxable||0;x.Tax+=+l.GST||0});return Object.values(m).sort((a,b)=>String(a.HSN).localeCompare(String(b.HSN))).map(x=>({HSN:x.HSN,'GST%':x.GST,Qty:r2(x.Qty),Taxable:r2(x.Taxable),Tax:r2(x.Tax),Total:r2(x.Taxable+x.Tax)}))}
+function exr(g){const s=shop(),b=g?(s.lastB&&s.lastB.id):'';if(g&&!b)return alert('There are no generated sales yet.');
+ const sa=mine('sales').filter(r=>!b||r.Batch===b),ln=mine('lines').filter(r=>!b||r.Batch===b);
+ saveX([{n:'Sales Register',r:sa.map(strip),c:shopCol(shop()),sum:['Taxable','CGST','SGST','IGST','RoundOff','Total']},{n:'Invoice Items',r:ln.map(strip),c:shopCol(shop())},{n:'GST Summary',r:gstRows(cur,b),c:'EA580C'},{n:'HSN Summary',r:hsnRows(cur,b),c:shopCol(shop()),sum:['Qty','Taxable','Tax','Total']},{n:'Day Summary',r:daySum(cur,b),c:'0891B2',sum:['Invoices','Taxable','GST','RoundOff','Total']},{n:'Stock',r:stockRows(cur),c:'F59E0B',sum:['Purchased','Sold','Balance','Value'],low:'Balance'}],s.name+(g?' generated sales report.xlsx':' sales report.xlsx'))}
+function exa(g){const s=shop(),b=g?(s.lastB&&s.lastB.id):'';if(g&&!b)return alert('There are no generated sales yet.');
+ const tot={},seen={};mine('sales').forEach(r=>tot[r.InvoiceNo]=r.Total);
+ saveX([{n:'All Invoices',r:mine('lines').filter(l=>!b||l.Batch===b).map(l=>{const f=!seen[l.InvoiceNo];seen[l.InvoiceNo]=1;return {...strip(l),InvoiceTotal:f?tot[l.InvoiceNo]:''}}),c:shopCol(shop())}],s.name+(g?' generated invoices.xlsx':' all invoices.xlsx'))}
+/* ---------- screens ---------- */
+function homeUi(){const c=!FS?'<div class="bn r">This browser cannot connect a database folder. '+esc(envWhy())+'</div><div class="m" style="margin:8px 0">ShopBooks still works. Your data is saved in this browser, and you can load shop workbooks from a folder or download them.</div><button class="btn" onclick="$(\'fdir\').click()">Load shops from a folder</button>'
+  :!root?'<div class="m" style="margin-bottom:10px">Connect one folder, once. ShopBooks creates a folder for every shop inside it, with the Excel workbook and a Backup folder. On the permission prompt choose <b>Allow on every visit</b> so it stays connected.</div><button class="btn p" onclick="connectRoot()">Connect database folder</button>'+(connNote?'<div class="bn r" style="margin-top:10px">'+esc(connNote)+'</div>':'')
+  :!rootOk?'<span class="chip r">⚠ '+esc(root.name)+' needs permission</span> <button class="btn p" onclick="reconnect()">Reconnect folder</button>'
+  :'<span class="chip">● '+esc(root.name)+'</span> connected. Each shop is saved in its own folder here with automatic backups. <button class="btn x" onclick="connectRoot()">Change folder</button><button class="btn x d" onclick="disconnectRoot()">Disconnect</button>';
+ return '<div class="hd"><div><h1>Home</h1><div class="m">Sales & purchase registers for all your shops</div></div><div><button class="btn p" onclick="shopForm()">+ Add shop</button><button class="btn" onclick="sample()">Try sample shop</button><button class="btn" onclick="openDb()">Import shop workbook</button></div></div>'
+ +'<div class="card" style="margin-bottom:14px"><h3>Database folder</h3>'+c+'</div>'
+ +(db.shops.length?'<div class="tiles">'+db.shops.map(s=>{const sa=db.sales.filter(r=>r.Shop===s.id);return '<div class="tile" style="cursor:pointer" onclick="sel(\''+s.id+'\')"><div class="av" style="margin-bottom:8px">'+esc((s.name||'?')[0].toUpperCase())+'</div><b style="font-size:16px">'+esc(s.name)+'</b><small style="text-transform:none;letter-spacing:0;margin-top:4px">'+sa.length+' invoices · '+inr(sa.reduce((a,x)=>a+x.Total,0))+'<br>'+stock(s.id).filter(x=>x.bal>0).length+' items in stock<br>'+(s.folder?'📁 '+esc(s.folder):'Browser only')+'</small></div>'}).join('')+'</div>':'<div class="card">'+empty('No shops yet','Add your first shop or try the sample shop.')+'</div>')}
+function render(){stat();$('homeb').className='shop'+(cur?'':' on');
+ $('shops').innerHTML=db.shops.map(s=>'<div class="shop '+(s.id===cur?'on':'')+'" onclick="sel(\''+s.id+'\')"><div class="av">'+esc((s.name||'?')[0].toUpperCase())+'</div><div class="si"><b>'+esc(s.name)+'</b><small>'+esc(s.gstin||'No GSTIN')+'</small></div></div>').join('');
+ const s=shop(),M=$('main');if(!s){M.innerHTML=homeUi();return}
+ const st=stock(cur),sa=mine('sales'),val=st.reduce((a,x)=>a+Math.max(x.bal,0)*x.rate,0),tot=sa.reduce((a,x)=>a+x.Total,0),T={purchase:tPu,stock:()=>tSt(st),gen:()=>tGen(s,st),gsales:tGsa,sales:()=>tSa(sa),set:()=>tSet(s)};
+ M.innerHTML='<div class="hd"><div><h1>'+esc(s.name)+'</h1><div class="m">'+esc([s.gstin,s.address].filter(Boolean).join(' · ')||'Add GSTIN and address')+'</div><div style="margin-top:6px">'+(root&&rootOk&&s.folder?'<span class="chip">📁 '+esc(root.name+' / '+s.folder)+'</span>':fhs[s.id]?'<span class="chip'+(rootBad?' r':'')+'">'+(rootBad?'⚠ ':'● ')+esc(fhs[s.id].name)+'</span>':'<span class="chip r">Not saved to a folder yet</span>')+'</div></div><div>'+(tab==='gen'?'':'<button class="btn p" onclick="tab=\'gen\';render()">⚡ Generate sales</button>')+(root?'':'<button class="btn" onclick="linkFile()">'+(fhs[s.id]?'Change Excel file':'Link Excel file')+'</button><button class="btn" onclick="dlWb()">Download workbook</button>')+'<button class="btn" onclick="shopForm(\''+s.id+'\')">Edit shop</button><button class="btn d" onclick="delShop(\''+s.id+'\')">Delete</button></div></div>'
+ +'<div class="tiles"><div class="tile"><small>Items in stock</small><b>'+st.filter(x=>x.bal>0).length+'</b></div><div class="tile"><small>Stock value</small><b>'+inr(val)+'</b></div><div class="tile"><small>Invoices</small><b>'+sa.length+'</b></div><div class="tile"><small>Total sales</small><b>'+inr(tot)+'</b></div></div>'
+ +'<div class="tabs">'+[['purchase','Purchase register'],['stock','Stock'],['gen','Generate sales'],['gsales','Generated sales'],['sales','Sales register'],['set','Settings']].map(t=>'<button class="'+(tab===t[0]?'on':'')+'" onclick="tab=\''+t[0]+'\';render()">'+t[1]+'</button>').join('')+'</div><div class="card">'+T[tab]()+'</div>'}
+function tSt(st){const ng=st.filter(x=>x.bal<0);
+ return (ng.length?'<div class="bn r"><b>Stock mismatch:</b> '+esc(ng.map(x=>x.item+' ('+x.bal+')').join(', '))+' is below zero. Check the purchase register.</div>':st.length?'<div style="margin-bottom:8px"><span class="chip">✓ Stock verified: purchases − sales = balance</span></div>':'')
+ +(st.length?'<div class="tw"><table><tr><th>Item</th><th>HSN</th><th class="n">GST%</th><th class="n">Avg cost</th><th class="n">Purchased</th><th class="n">Sold</th><th class="n">Balance</th><th class="n">Value</th></tr>'+st.map(x=>'<tr><td>'+esc(x.item)+'</td><td>'+esc(x.hsn)+'</td><td class="n">'+x.gst+'</td><td class="n">'+x.rate+'</td><td class="n">'+x.pq+'</td><td class="n">'+x.sold+'</td><td class="n">'+(x.bal>0?x.bal:x.bal<0?'<span class="chip r">'+x.bal+'</span>':'<span class="chip r">Out</span>')+'</td><td class="n">'+inr(Math.max(x.bal,0)*x.rate)+'</td></tr>').join('')+'</table></div>':empty('No stock','Stock = purchases minus sales. Add or import purchases first.'))}
+function tGsa(){const s=shop(),b=s.lastB&&s.lastB.id,sa=b?mine('sales').filter(r=>r.Batch===b):[];
+ if(!sa.length)return empty('No generated sales yet','This tab holds only your latest generation, ready to export. Every invoice is also kept in the Sales register.','<button class="btn p" onclick="tab=\'gen\';render()">Go to Generate sales</button>');
+ const tot=sa.reduce((a,r)=>a+r.Total,0);
+ return '<div class="m" style="margin-bottom:10px">Latest generation only: <b>'+sa.length+' invoices</b>, '+esc(sa[0].Date)+' to '+esc(sa[sa.length-1].Date)+', total <b>'+inr(tot)+'</b>. Generating again replaces this list. All invoices stay saved in the Sales register.</div>'
+ +'<button class="btn p" onclick="exr(true)">Export report (Excel)</button><button class="btn" onclick="exa(true)">Invoices (Excel)</button><button class="btn" onclick="tallyForm(true)">Tally XML</button><button class="btn" onclick="pr(false,true)">Print invoices</button><button class="btn" onclick="pr(true,true)">Download invoices (HTML)</button><button class="btn" onclick="undoGen()">Undo this generation</button>'
+ +gstTbl(b)+hsnTbl(b)+'<div class="tw"><table><tr><th>Date</th><th>Time</th><th>Invoice</th><th>Customer</th><th class="n">Taxable</th><th class="n">CGST</th><th class="n">SGST</th><th class="n">IGST</th><th class="n">Round off</th><th class="n">Total</th></tr>'+sa.slice(0,500).map(r=>'<tr><td>'+r.Date+'</td><td>'+esc(r.Time)+'</td><td>'+esc(r.InvoiceNo)+'</td><td>'+esc(r.Customer)+'</td><td class="n">'+r.Taxable+'</td><td class="n">'+r.CGST+'</td><td class="n">'+r.SGST+'</td><td class="n">'+r.IGST+'</td><td class="n">'+(r.RoundOff==null?'':r.RoundOff)+'</td><td class="n"><b>'+r.Total+'</b></td></tr>').join('')+'</table></div>'+(sa.length>500?'<div class="m">Showing first 500 of '+sa.length+'. Exports include all.</div>':'')}
+function tSa(sa){const s=shop(),u=s.lastB&&sa.some(r=>r.Batch===s.lastB.id);
+ return '<button class="btn p" onclick="exr()">Export report</button><button class="btn" onclick="exa()">All invoices (Excel)</button><button class="btn" onclick="pr()">Print invoices</button><button class="btn" onclick="pr(true)">Download invoices (HTML)</button>'+(u?'<button class="btn" onclick="undoGen()">Undo last generation</button>':'')+'<button class="btn d" onclick="clr()">Clear sales</button>'+(sa.length?gstTbl()+hsnTbl():'')
+ +(sa.length?'<div class="tw"><table><tr><th>Date</th><th>Time</th><th>Invoice</th><th>Customer</th><th class="n">Taxable</th><th class="n">CGST</th><th class="n">SGST</th><th class="n">IGST</th><th class="n">Round off</th><th class="n">Total</th></tr>'+sa.slice(-500).map(r=>'<tr><td>'+r.Date+'</td><td>'+esc(r.Time)+'</td><td>'+esc(r.InvoiceNo)+'</td><td>'+esc(r.Customer)+'</td><td class="n">'+r.Taxable+'</td><td class="n">'+r.CGST+'</td><td class="n">'+r.SGST+'</td><td class="n">'+r.IGST+'</td><td class="n">'+(r.RoundOff==null?'':r.RoundOff)+'</td><td class="n"><b>'+r.Total+'</b></td></tr>').join('')+'</table></div>'+(sa.length>500?'<div class="m">Showing last 500 of '+sa.length+'. Exports include all.</div>':''):empty('No sales yet','Create invoices from your stock in the Generate sales tab.','<button class="btn p" onclick="tab=\'gen\';render()">Go to Generate sales</button>'))}
+
+/* ---------- Tally XML export: accounting vouchers, rate-wise sales and output tax ledgers ---------- */
+const TL0={company:'',vch:'Sales',sales:'Sales',tax:'Output',cash:'Cash',round:'Round Off',party:'cust',gst:0,bill:1,ver:2,state:'',from:'',to:''};
+const xe=s=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+const pct=g=>String(+(+g).toFixed(2)),tp=p=>(p/100).toFixed(2),isoD=d=>d.split('-').reverse().join('-');
+function tallyBuild(s,c){const intra=s.supply==='intra',led=new Map(),vs=[],errs=[],by={};
+ const lm=(n,parent,x)=>{if(!led.has(n))led.set(n,{parent,...x})};
+ db.lines.forEach(l=>{if(l.Shop===s.id)(by[l.InvoiceNo]=by[l.InvoiceNo]||[]).push(l)});
+ [['Sales ledger name',c.sales],['Output tax ledger name',c.tax],['Cash ledger name',c.cash],['Round off ledger name',c.round],['Voucher type',c.vch]].forEach(a=>{if(!cl(a[1]))errs.push(a[0]+' is empty')});
+ if(errs.length)return{vs,led,errs};
+ db.sales.filter(r=>r.Shop===s.id&&(!c.batch||r.Batch===c.batch)&&(!c.from||isoD(r.Date)>=c.from)&&(!c.to||isoD(r.Date)<=c.to)).forEach(r=>{
+  const L=by[r.InvoiceNo]||[];if(!L.length){errs.push(r.InvoiceNo+': no item lines found');return}
+  const sl={};L.forEach(l=>{const g=+l['GST%']||0,x=sl[g]||(sl[g]={t:0,x:0});x.t+=Math.round(l.Taxable*100);x.x+=Math.round(l.GST*100)});
+  let sT=0,sX=0;const ent=[];
+  Object.keys(sl).map(Number).sort((a,b)=>a-b).forEach(g=>{const x=sl[g];sT+=x.t;sX+=x.x;const sn=cl(c.sales)+' '+pct(g)+'%';lm(sn,'Sales Accounts',{});ent.push({n:sn,a:x.t,cr:1});
+   if(x.x>0){if(!+c.gst){const n=cl(c.tax)+' '+pct(g)+'%';lm(n,'Duties & Taxes',{});ent.push({n,a:x.x,cr:1})}else if(intra){const h=Math.floor(x.x/2),n1=cl(c.tax)+' CGST '+pct(g/2)+'%',n2=cl(c.tax)+' SGST '+pct(g/2)+'%';lm(n1,'Duties & Taxes',{head:'Central Tax',rate:g/2});lm(n2,'Duties & Taxes',{head:'State Tax',rate:g/2});ent.push({n:n1,a:h,cr:1},{n:n2,a:x.x-h,cr:1})}
+    else{const n=cl(c.tax)+' IGST '+pct(g)+'%';lm(n,'Duties & Taxes',{head:'Integrated Tax',rate:g});ent.push({n,a:x.x,cr:1})}}});
+  const tot=Math.round(r.Total*100),ro=tot-(sT+sX);
+  if(tot<=0)return errs.push(r.InvoiceNo+': total is zero');
+  if(Math.abs(ro)>=100)return errs.push(r.InvoiceNo+': items and total differ by '+tp(Math.abs(ro)));
+  if(ro!==0){lm(cl(c.round),'Indirect Expenses',{});ent.push({n:cl(c.round),a:Math.abs(ro),cr:ro>0?1:0})}
+  const cash=c.party==='cash'||/^cash( sales)?$/i.test(cl(r.Customer)),party=cash?cl(c.cash):cl(r.Customer);
+  if(!party)return errs.push(r.InvoiceNo+': customer name is empty');
+  if(!cash)lm(party,'Sundry Debtors',{bw:+c.bill?1:0});
+  ent.unshift({n:party,a:tot,cr:0,pty:cash?0:1,bill:!cash&&+c.bill?1:0});
+  const dr=ent.filter(e=>!e.cr).reduce((a,e)=>a+e.a,0),cr=ent.filter(e=>e.cr).reduce((a,e)=>a+e.a,0);
+  if(dr!==cr)return errs.push(r.InvoiceNo+': debit and credit do not match');
+  const a=r.Date.split('-');vs.push({no:r.InvoiceNo,date:a[2]+a[1]+a[0],party,ent,narr:'Sales invoice '+r.InvoiceNo+(r.Time?' '+r.Time:'')})});
+ return{vs,led,errs}}
+
+
+
+function tlRead(){const s=shop(),c={company:v('tc'),vch:v('tv'),sales:v('ts'),tax:v('tt'),cash:v('th'),round:v('tr'),party:$('tpm').value,gst:+$('tgs').value,bill:+$('tbw').value,ver:2,state:v('tst'),from:$('tf').value,to:$('tto').value,batch:tlBatch};s.tl={...c,from:'',to:'',batch:''};persist();return c}
+
+let tlBatch='';
+const tEnv=(rep,c,body,dup)=>'<?xml version="1.0" encoding="UTF-8"?>\n<ENVELOPE>\n <HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER>\n <BODY>\n  <IMPORTDATA>\n   <REQUESTDESC>\n    <REPORTNAME>'+rep+'</REPORTNAME>\n    <STATICVARIABLES>\n'+(cl(c.company)?'     <SVCURRENTCOMPANY>'+xe(cl(c.company))+'</SVCURRENTCOMPANY>\n':'')+'     <IMPORTDUPS>'+dup+'</IMPORTDUPS>\n    </STATICVARIABLES>\n   </REQUESTDESC>\n   <REQUESTDATA>\n'+body+'   </REQUESTDATA>\n  </IMPORTDATA>\n </BODY>\n</ENVELOPE>\n';
+const tMsgs=(b,c)=>[...b.led].map(([n,x])=>'    <TALLYMESSAGE xmlns:UDF="TallyUDF">\n     <LEDGER NAME="'+xe(n)+'">\n      <NAME.LIST><NAME>'+xe(n)+'</NAME></NAME.LIST>\n      <PARENT>'+xe(x.parent)+'</PARENT>\n      <ISBILLWISEON>'+(x.bw?'Yes':'No')+'</ISBILLWISEON>\n'+(x.head&&+c.gst?'      <TAXTYPE>GST</TAXTYPE>\n      <GSTDUTYHEAD>'+x.head+'</GSTDUTYHEAD>\n      <RATEOFTAXCALCULATION>'+pct(x.rate)+'</RATEOFTAXCALCULATION>\n':'')+'     </LEDGER>\n    </TALLYMESSAGE>\n').join('');
+const vMsgs=(b,c)=>b.vs.map(v=>'    <TALLYMESSAGE xmlns:UDF="TallyUDF">\n     <VOUCHER VCHTYPE="'+xe(cl(c.vch))+'" ACTION="Create" OBJVIEW="Accounting Voucher View">\n      <DATE>'+v.date+'</DATE>\n      <VOUCHERTYPENAME>'+xe(cl(c.vch))+'</VOUCHERTYPENAME>\n      <VOUCHERNUMBER>'+xe(v.no)+'</VOUCHERNUMBER>\n      <ISINVOICE>No</ISINVOICE>\n      <PARTYLEDGERNAME>'+xe(v.party)+'</PARTYLEDGERNAME>\n'+(cl(c.state)?'      <PLACEOFSUPPLY>'+xe(cl(c.state))+'</PLACEOFSUPPLY>\n':'')+'      <NARRATION>'+xe(v.narr)+'</NARRATION>\n      <EFFECTIVEDATE>'+v.date+'</EFFECTIVEDATE>\n      <PERSISTEDVIEW>Accounting Voucher View</PERSISTEDVIEW>\n'+v.ent.map(e=>'      <ALLLEDGERENTRIES.LIST>\n       <LEDGERNAME>'+xe(e.n)+'</LEDGERNAME>\n       <ISDEEMEDPOSITIVE>'+(e.cr?'No':'Yes')+'</ISDEEMEDPOSITIVE>\n       <LEDGERFROMITEM>No</LEDGERFROMITEM>\n       <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>\n'+(e.pty?'       <ISPARTYLEDGER>Yes</ISPARTYLEDGER>\n':'')+'       <AMOUNT>'+(e.cr?'':'-')+tp(e.a)+'</AMOUNT>\n'+(e.bill?'       <BILLALLOCATIONS.LIST>\n        <NAME>'+xe(v.no)+'</NAME>\n        <BILLTYPE>New Ref</BILLTYPE>\n        <AMOUNT>-'+tp(e.a)+'</AMOUNT>\n       </BILLALLOCATIONS.LIST>\n':'')+'      </ALLLEDGERENTRIES.LIST>\n').join('')+'     </VOUCHER>\n    </TALLYMESSAGE>\n').join('');
+const tallyMasters=(b,c)=>tEnv('All Masters',c,tMsgs(b,c),'@@DUPCOMBINE');
+const tallyVouchers=(b,c)=>tEnv('Vouchers',c,vMsgs(b,c),'@@DUPIGNORE');
+const tallyBoth=(b,c)=>tEnv('All Masters',c,tMsgs(b,c)+vMsgs(b,c),'@@DUPIGNORE');
+function tallyDl(kind){const s=shop(),c=tlRead(),b=tallyBuild(s,c);
+ if(b.errs.length)return alert('Cannot create the Tally file yet:\n\n'+b.errs.slice(0,8).join('\n')+(b.errs.length>8?'\n…and '+(b.errs.length-8)+' more':''));
+ if(!b.vs.length)return alert('No invoices found for the selected dates.');
+ const nm=s.name.replace(/[\\/:*?"<>|]/g,''),k={masters:[tallyMasters,' Tally ledgers.xml'],vouchers:[tallyVouchers,' Tally vouchers.xml'],both:[tallyBoth,' Tally ledgers and vouchers.xml']}[kind];
+ dlb(new Blob([k[0](b,c)],{type:'application/xml'}),nm+k[1]);
+ toast(kind==='masters'?b.led.size+' ledgers exported for Tally':kind==='both'?b.vs.length+' vouchers and '+b.led.size+' ledgers exported for Tally':b.vs.length+' vouchers exported for Tally')}
+function tallyForm(g){const s=shop(),c={...TL0,...(s.tl||{})};tlBatch=g&&s.lastB?s.lastB.id:'';if((s.tl&&s.tl.ver)!==2)Object.assign(c,{gst:0,bill:1});
+ const sa=db.sales.filter(r=>r.Shop===s.id&&(!tlBatch||r.Batch===tlBatch));if(!sa.length)return alert('No invoices to export yet.');
+ const ds=sa.map(r=>isoD(r.Date)).sort(),F=fld,sel=(id,l,opts,val)=>'<div class="f"><label>'+l+'</label><select id="'+id+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(String(o[0])===String(val)?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>';
+ modal(tlBatch?'Export generated sales to Tally':'Export to Tally (XML)','<div class="m" style="margin-bottom:10px">Each invoice becomes one Sales accounting voucher with separate ledgers for every GST rate, for example <b>Sales 18%</b> with <b>Output CGST 9%</b> and <b>Output SGST 9%</b> (or <b>Output IGST 18%</b>). Use <b>One file</b> to create the ledgers and vouchers in one import. Dates must fall inside the financial year of the Tally company.</div>'
+ +'<div class="g" style="grid-template-columns:1fr 1fr">'+F('tf','From date',ds[0],'date')+F('tto','To date',ds[ds.length-1],'date')+'</div>'
+ +F('tc','Tally company name (leave blank to use the open company)',c.company)
+ +'<div class="g" style="grid-template-columns:1fr 1fr">'+F('tv','Voucher type',c.vch)+F('ts','Sales ledger name',c.sales)+F('tt','Output tax ledger name',c.tax)+F('th','Cash ledger name',c.cash)+F('tr','Round off ledger name',c.round)+F('tst','Place of supply (optional)',c.state)
+ +sel('tpm','Party ledger',[['cust','Customer name (Sundry Debtors); "Cash Sales" goes to Cash'],['cash','Everything to the Cash ledger']],c.party)+sel('tgs','Tax ledgers',[[0,'Plain ledgers, output split by rate (works in every company)'],[1,'GST duty ledgers (CGST / SGST / IGST)']],c.gst)+sel('tbw','Customer bill references',[[1,'Yes (bill-wise, New Ref)'],[0,'No']],c.bill)+'</div>'
+ +'<div style="margin:6px 0 4px"><button class="btn p" onclick="tallyDl(\'both\')">Download one file (ledgers + vouchers)</button><button class="btn" onclick="tallyDl(\'masters\')">Ledgers only</button></div><div class="m">If Tally reports exceptions, import <b>Ledgers only</b> first, then the vouchers file. Settings are remembered for this shop.</div>',
+ ()=>{tallyDl('vouchers');return false},'Vouchers only')}
+
+
+init();
+</script></body></html>
